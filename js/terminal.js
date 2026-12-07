@@ -1,0 +1,64 @@
+/* Terminal mode: press ~ (or the Terminal button) for a retro shell */
+"use strict";
+{
+const term=$("term"),out=$("tout"),inp=$("tin");const hist=[];let hi=0;
+const SECTIONS=["map","sheet","spells","check","arena","halls","camp","tavern"];
+const line=(t,cls)=>{const p=document.createElement("div");p.textContent=t;if(cls)p.className=cls;out.append(p);out.scrollTop=out.scrollHeight};
+const lines=a=>a.forEach(x=>line(x));
+const sg=()=>FX.sgTime();
+const CMDS={
+  help:()=>lines(["Commands:","  whoami            who is this adventurer","  neofetch          the character at a glance","  ls [dir]          list quests, spells, skills or files","  cat <file>        read cv.txt, skills.txt, contact.txt","  quests            every module and its status","  quest <n>         show quest n on the map","  spells            spells learned so far","  cast <spell>      read a spell's description","  roll [dc]         roll a d20 with Joel's Wisdom","  open <section>    jump to "+SECTIONS.join(", "),"  achievements      badges you have unlocked","  ping joel         get in touch","  date, uname -a, history, echo, clear, exit"]),
+  whoami:()=>line("Joel Koh (许嘉晋). Cleric "+LV+" of the Bastion Domain. AI-enabled project manager retraining in infrastructure and security at Red Alpha ESTP #8, Singapore."),
+  neofetch:()=>lines([
+    "    _____      joel@questlog",
+    "   |[=-=]|     -------------",
+    "   |_____|     Class: Cleric "+LV+" (Bastion Domain)",
+    "  [#]|+|\\*    Background: Guild Strategist",
+    "  [#]|_|/|    HP: "+HP+"   AC: 20   Spell DC: "+(8+PB+MOD("WIS")),
+    "     | |      Realms: "+M.filter(m=>m.st==="cleared").length+" of "+M.length+" cleared",
+    "    _| |_     Level "+LV+" · proficiency "+sgn(PB),
+    "               Credentials: "+CREDS]),
+  ls:a=>{const w=(a[0]||"").replace(/\/$/,"");
+    if(!w)return line("quests/  spells/  skills/  cv.txt  skills.txt  contact.txt");
+    if(w==="quests")return lines(M.map((m,i)=>`${String(i+1).padStart(2)}  ${m.c}`));
+    if(w==="spells")return CMDS.spells();
+    if(w==="skills")return lines(SK.map(s=>`${sgn(skill(s[0]).bonus).padStart(3)}  ${s[0]}`));
+    line(`ls: cannot access '${w}': No such file or directory`)},
+  cat:a=>{const f=a[0]||"",S=SUMMARY();
+    if(f==="cv.txt")return lines([S.intro,...(S.seeking?[S.seeking]:[]),"","Completed: "+S.cleared.join(", "),...(S.current.length?["In progress: "+S.current.join(", ")]:[]),...(S.locked.length?["Coming up: "+S.locked.join(", ")]:[]),"Credentials: "+S.creds,"","Career:",...S.career.map(c=>"  - "+c),"","Education:",...S.edu.map(c=>"  - "+c)]);
+    if(f==="skills.txt")return lines(["Trained: "+S.skills.join(", "),"","Tools: "+S.tools]);
+    if(f==="contact.txt")return CMDS.ping(["joel"]);
+    line(`cat: ${f||"(nothing)"}: No such file. Try ls.`)},
+  quests:()=>lines(M.map((m,i)=>`${String(i+1).padStart(2)}  ${({cleared:"[cleared] ",current:"[current] ",locked:"[  fog  ] "})[m.st]}${m.c}`)),
+  quest:a=>{const n=parseInt(a[0],10);if(!(n>=1&&n<=M.length))return line(`quest: pick a number from 1 to ${M.length}`);close();select(n-1);$("map").scrollIntoView()},
+  spells:()=>lines(SP.filter(s=>spState(s[9])!=="locked").map(s=>`  ${s[0]}  (${s[8]})`)),
+  cast:a=>{const q=a.join(" ").toLowerCase();if(!q)return line("cast: name a spell, e.g. cast glyph");const s=SP.find(x=>x[0].toLowerCase().includes(q));
+    if(!s)return line(`cast: no spell matches "${q}".`);if(spState(s[9])==="locked")return line(`${s[0]} is not learned yet. It waits in ${M[s[9]].z}.`);lines([s[0]+" — "+s[7],"Arcane focus: "+s[8]])},
+  roll:a=>{const dc=parseInt(a[0],10)||15,r=1+Math.floor(Math.random()*20),t=r+MOD("WIS");line(`d20 (${r}) + WIS ${sgn(MOD("WIS"))} = ${t} vs DC ${dc}: ${r===20?"natural 20, critical success!":r===1?"natural 1, critical failure.":t>=dc?"success.":"failure."}`);if(r===20)FX.ach("nat20");if(r===1)FX.ach("nat1")},
+  open:a=>{const s=(a[0]||"").toLowerCase();if(!SECTIONS.includes(s))return line("open: try one of "+SECTIONS.join(", "));close();$(s).scrollIntoView()},
+  achievements:()=>{const g=FX.got();lines(FX.A.map(x=>`${g[x[0]]?"[x]":"[ ]"} ${x[1]}: ${x[2]}`))},
+  ping:a=>{if((a[0]||"")!=="joel")return line("ping: unknown host. Try: ping joel");const c=CONFIG.contact;
+    lines(["PING joel (raven) 56 bytes of courage","64 bytes from joel: icmp_seq=1 ttl=64 time=0.42 ms","--- joel ping statistics: 1 sent, 1 received, 0% loss ---","Email: "+(c.email||"(not set yet)"),"LinkedIn: "+(c.linkedin||"(not set yet)")])},
+  sudo:()=>{FX.ach("sudo");line("joel is not in the sudoers file. This incident will be reported to the guild master.","err")},
+  date:()=>line("Singapore time "+sg()+" ("+(FX.night()?"night":"day")+")"),
+  uname:()=>line("QuestOS 7.0.0-bastion #1 SMP cleric x86_64 GNU/Linux"),
+  history:()=>lines(hist.map((h,i)=>`${String(i+1).padStart(3)}  ${h}`)),
+  echo:a=>line(a.join(" ")),
+  clear:()=>{out.textContent=""},
+  exit:()=>close()
+};
+function run(raw){const t=raw.trim();if(!t)return;hist.push(t);hi=hist.length;line("joel@questlog:~$ "+t,"cmd");
+  const [c,...a]=t.split(/\s+/);const f=CMDS[c.toLowerCase()];if(f)f(a);else line(`${c}: command not found. Type help.`,"err")}
+function open(){term.classList.add("on");FX.ach("hacker");if(!out.childElementCount)lines(["QuestOS 7.0 (tty1)","Welcome, traveller. Type help to see what you can do.",""]);setTimeout(()=>inp.focus(),0)}
+function close(){term.classList.remove("on");if(location.hash==="#terminal")history.replaceState(null,"",location.pathname+location.search)}
+$("tform").addEventListener("submit",e=>{e.preventDefault();run(inp.value);inp.value=""});
+inp.addEventListener("keydown",e=>{
+  if(e.key==="ArrowUp"){e.preventDefault();if(hi>0){hi--;inp.value=hist[hi]}}
+  else if(e.key==="ArrowDown"){e.preventDefault();if(hi<hist.length-1){hi++;inp.value=hist[hi]}else{hi=hist.length;inp.value=""}}
+  else if(e.key==="Tab"){e.preventDefault();const m=Object.keys(CMDS).filter(k=>k.startsWith(inp.value.trim()));if(m.length===1)inp.value=m[0]+" ";else if(m.length)line(m.join("  "))}
+  else if(e.key==="Escape")close()});
+$("termbtn").onclick=open;$("tclose").onclick=close;
+term.addEventListener("click",e=>{if(e.target===term)close()});
+document.addEventListener("keydown",e=>{if((e.key==="~"||e.key==="`")&&!/INPUT|TEXTAREA/.test(e.target.tagName||"")){e.preventDefault();term.classList.contains("on")?close():open()}});
+const route=()=>{if(location.hash==="#terminal")open()};route();window.addEventListener("hashchange",route);
+}
