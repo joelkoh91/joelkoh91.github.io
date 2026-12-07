@@ -204,7 +204,7 @@ document.addEventListener("keydown",e=>{
 FX.onAch(a=>{toast(`Achievement unlocked: ${a[1]}`);achCount()});
 const achCount=()=>{$("achbtn").textContent=`Achievements ${Object.keys(FX.got()).length}/${FX.A.length}`};achCount();
 $("snd").onclick=()=>{const v=!FX.sound();FX.setSound(v);$("snd").setAttribute("aria-pressed",String(v));$("snd").textContent=v?"Sound: on":"Sound: off";if(v){FX.ach("bard");FX.sfx("ok")}};
-$("scan").onclick=()=>{const off=document.body.classList.toggle("noscan");$("scan").setAttribute("aria-pressed",String(!off));$("scan").textContent=off?"Scanlines: off":"Scanlines: on"};
+$("scan").onclick=()=>{const off=document.body.classList.toggle("noscan");$("scan").setAttribute("aria-pressed",String(!off));$("scan").textContent=off?"Scanlines: off":"Scanlines: on";if(!off){const c=$("crt");c.classList.remove("boot");void c.offsetWidth;c.classList.add("boot");setTimeout(()=>c.classList.remove("boot"),700)}};
 const achov=$("achov");
 $("achbtn").onclick=()=>{const g=FX.got();$("achl").innerHTML=FX.A.map(a=>`<div class="achi${g[a[0]]?"":" off"}">${pxsvg(SPR.trophy,5)}<div><b class="px">${esc(a[1])}</b><br>${esc(a[2])}${g[a[0]]?"":" <span class=\"k\">(locked)</span>"}</div></div>`).join("");achov.classList.add("on");$("achclose").focus()};
 $("achclose").onclick=()=>{achov.classList.remove("on");$("achbtn").focus()};

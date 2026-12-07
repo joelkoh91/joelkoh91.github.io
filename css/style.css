@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:90px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);background-image:radial-gradient(#221a10 1px,transparent 1px);background-size:6px 6px;color:var(--txt);font:22px/1.25 VT323,ui-monospace,monospace;overflow-x:clip}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 3px);z-index:80}
+body::after{content:"";position:fixed;left:0;right:0;top:-3px;bottom:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 1px,transparent 1px 3px);z-index:80;animation:crt-crawl 1.2s linear infinite,crt-flicker 5s steps(1) infinite}
 h1,h2,.bl{font-family:"Jacquarda Bastarda 9","Pixelify Sans",serif;font-weight:400;line-height:1.05}
 h3,.px,button{font-family:"Pixelify Sans",VT323,monospace}
 h2{font-size:clamp(30px,4.2vw,46px);margin:0 0 6px;color:var(--gold2);text-shadow:3px 3px 0 #000}
@@ -170,7 +170,15 @@ footer{padding:28px max(4vw,16px) 44px;text-align:center;color:var(--dim)}
 /* tools row, clock */
 .tools{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .tools button{font-size:14px;min-height:40px;padding:8px 12px}
-body.noscan::after{display:none}
+body.noscan::after,body.noscan .crt{display:none}
+/* animated CRT: crawling scanlines (above), flicker, rolling refresh band, dark edges, power-on flash */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:79;background:radial-gradient(ellipse at center,transparent 62%,rgba(0,0,0,.38) 100%);overflow:hidden}
+.crt::before{content:"";position:absolute;left:0;right:0;top:0;height:22vh;background:linear-gradient(transparent,rgba(255,240,200,.045) 45%,rgba(255,240,200,.07) 50%,rgba(255,240,200,.045) 55%,transparent);transform:translateY(-25vh);animation:crt-roll 7.5s linear infinite}
+.crt.boot::after{content:"";position:absolute;inset:0;background:#fff8e6;animation:crt-boot .55s steps(6) forwards}
+@keyframes crt-crawl{to{transform:translateY(3px)}}
+@keyframes crt-flicker{0%{opacity:1}31%{opacity:.82}32%{opacity:1}67%{opacity:.9}68%{opacity:1}91%{opacity:.85}92%{opacity:1}}
+@keyframes crt-roll{to{transform:translateY(125vh)}}
+@keyframes crt-boot{0%{opacity:.28;clip-path:inset(49.5% 0 49.5% 0)}35%{opacity:.22;clip-path:inset(30% 0 30% 0)}100%{opacity:0;clip-path:inset(0 0 0 0)}}
 .maphead{display:flex;justify-content:space-between;align-items:baseline;gap:6px 18px;flex-wrap:wrap}
 .clock{font-size:20px}
 /* training grounds */
@@ -273,3 +281,4 @@ button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.bscreen.cmd .bbottom,.bscreen.sub .bbottom{grid-template-columns:minmax(0,1fr)}.ibox{min-width:48%;padding:4px 6px 6px}.menu{max-height:12.5em}}
 .menu[hidden]{display:none}
 .ban .dt{color:var(--gold2);font:600 15px "Pixelify Sans",monospace;margin:2px 0 6px}
+@media (prefers-reduced-motion:reduce){.crt.boot::after{display:none}}
