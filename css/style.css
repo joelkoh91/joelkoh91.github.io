@@ -285,3 +285,87 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .menu[hidden]{display:none}
 .ban .dt{color:var(--gold2);font:600 15px "Pixelify Sans",monospace;margin:2px 0 6px}
 @media (prefers-reduced-motion:reduce){.crt.boot::after{display:none}}
+
+/* ===== spellbook as one sideways row of cards (all screen sizes) ===== */
+.sbbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sbbar .sbf{margin:0}
+.sbnav{display:flex;gap:6px}
+.sb{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(280px,calc((100% - 48px)/4));grid-template-columns:none;gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:6px 6px 14px;align-items:start}
+.sb>.sp{scroll-snap-align:start;min-width:0}
+@media(max-width:1100px){.sb{grid-auto-columns:minmax(260px,calc((100% - 16px)/2))}}
+@media(max-width:600px){.sb{grid-auto-columns:85%}}
+
+/* ===== fit each section to one screen on desktops and laptops ===== */
+@media (min-width:900px) and (min-height:560px){
+  :root{--fit:calc(100svh - 214px)}
+  html{scroll-padding-top:70px}
+  .band{padding-top:14px;padding-bottom:14px}
+  header.band.top{padding-top:22px}
+  .band>.wrap>h2,.maphead h2{font-size:clamp(26px,2.6vw,34px);margin:0 0 2px}
+  .lede{font-size:18px;line-height:1.2;margin:0 0 10px}
+  .abar{padding:4px max(4vw,16px);gap:6px}
+  .abar a{width:54px;height:50px}
+  .abar a span{font-size:11px}
+  .abar svg{width:24px;height:auto}
+  /* map + quest log */
+  .realm{height:var(--fit);min-height:380px}
+  .mapf{min-height:0}
+  .fig{min-height:0;flex:1}
+  .ql{overflow:auto;min-height:0}
+  /* character sheet: fixed height, columns scroll inside if needed */
+  #sheet .page{height:calc(var(--fit) - 24px);min-height:360px;display:flex;flex-direction:column}
+  #sheet .cs-top{margin-bottom:10px}
+  #sheet .cs-body{flex:1;min-height:0;grid-template-columns:minmax(0,1.45fr) minmax(0,1.7fr) minmax(0,1fr)}
+  #sheet .ab button{width:88px}
+  #sheet .ab{grid-template-columns:repeat(2,88px)}
+  #sheet .cs-body>*{min-height:0;max-height:100%;overflow:auto;padding-right:4px}
+  #sheet .cs-body>.c3{grid-column:auto}
+  #sheet .abil{grid-template-columns:auto minmax(0,1fr)}
+  #sheet .ab{grid-template-columns:repeat(2,94px);gap:16px 8px;align-content:start}
+  #sheet .cs-body>div:nth-child(2){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;align-content:start;align-items:start}
+  #sheet .cs-body>div:nth-child(2)>.trio{grid-column:1/-1}
+  #sheet .cs-body>div:nth-child(2)>.box:last-child{grid-column:2;grid-row:2/span 2}
+  #sheet .row,#sheet .feat p,#sheet .prov{font-size:17px}
+  #sheet .trio b{font-size:22px}
+  /* spellbook */
+  .sp{max-height:calc(var(--fit) - 190px);overflow:auto}
+  .sb{padding-bottom:8px}
+  /* skill check */
+  .chk{max-height:var(--fit)}
+  .chk>.frame{max-height:var(--fit);overflow:auto}
+  .enc{gap:6px}
+  .enc{max-height:var(--fit);overflow:auto;padding:4px}
+  .enc button{padding:7px 12px;font-size:16px}
+  .enc button small{font-size:16px}
+  .roller{grid-template-columns:140px minmax(0,1fr)}
+  .diebox{width:140px;height:140px}
+  /* training grounds */
+  .bosslist{max-height:calc(var(--fit) - 150px);overflow:auto;padding:4px}
+  .bosslist button{padding:6px 12px}
+  .bscreen{max-width:max(380px,calc((var(--fit) - 272px) * 1.77));margin-left:auto;margin-right:auto}
+  .blogd{margin-top:10px}
+  /* halls and chronicles */
+  .halls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hall{padding:8px 12px}
+  .legend{margin-top:10px}
+  .ch{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .ban{padding:12px 14px 34px}
+  .ban p{font-size:17px;line-height:1.2}
+  #camp .wrap>p:last-child{margin:8px 0 0}
+}
+@media (min-width:900px) and (min-height:560px) and (max-width:1250px){
+  .ch{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #sheet .cs-body{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+  #sheet .cs-body>.c3{display:none}
+}
+@media (min-width:900px) and (min-height:560px) and (max-height:720px){
+  .lede{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+  .hall small{display:none}
+  .ban p{font-size:16px}
+  .ban{padding-bottom:28px}
+  .bbottom{min-height:6.4em}
+  .msg{font-size:18px;padding:8px 12px 14px}
+  .menu{max-height:8em}
+}
+.bcol .blogd{margin:12px 0 0}
+.bcol .blog{max-height:220px}

@@ -95,8 +95,8 @@
 <section class="band" id="spells"><div class="wrap">
   <h2>Spellbook</h2>
   <p class="lede">Every technical skill, written as a spell. The arcane focus is the real tool, and each spell names the realm where it was learned. Spells from realms still ahead are greyed out.</p>
-  <div class="sbf" id="sbf"></div>
-  <div class="sb" id="sb"></div>
+  <div class="sbbar"><div class="sbf" id="sbf"></div><div class="sbnav"><button type="button" id="sbprev" aria-label="Previous spells">&#9664;</button><button type="button" id="sbnext" aria-label="Next spells">&#9654;</button></div></div>
+  <div class="sb" id="sb" tabindex="0" aria-label="Spell cards, scroll sideways"></div>
 </div></section>
 
 <section class="band" id="check"><div class="wrap">
@@ -122,7 +122,9 @@
   <div class="tabs" id="artabs"></div>
   <div id="ar-battle">
     <div class="bat">
-      <div class="bosslist" id="bosslist"></div>
+      <div class="bcol"><div class="bosslist" id="bosslist"></div>
+        <details class="blogd"><summary>Battle log (with the real skill behind each move)</summary><ul class="blog" id="blog"></ul></details>
+      </div>
       <div>
         <div class="bscreen" id="bscreen" tabindex="0" aria-label="Battle screen. Arrow keys move the cursor, Enter selects, Escape goes back.">
           <div class="bfield">
@@ -133,7 +135,6 @@
           </div>
           <div class="bbottom"><div class="msg" id="bmsg" aria-live="polite"></div><div class="menu" id="bmenu" role="menu" hidden></div></div>
         </div>
-        <details class="blogd"><summary>Battle log (with the real skill behind each move)</summary><ul class="blog" id="blog"></ul></details>
       </div>
     </div>
   </div>

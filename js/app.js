@@ -123,7 +123,7 @@ function renderSB(){
     <p>${esc(s[7])}</p><p class="src">${esc(src)}</p></article>`}).join("");
 }
 $("sbf").addEventListener("click",e=>{const b=e.target.closest("button");if(b){school=b.dataset.s;renderSB()}});
-$("ql").addEventListener("click",e=>{const a=e.target.closest("a[data-sp]");if(!a)return;school="All";renderSB();const c=[...document.querySelectorAll(".sp")].find(x=>x.dataset.n===a.dataset.sp);if(c){e.preventDefault();c.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center"});c.focus({preventScroll:true})}});
+$("ql").addEventListener("click",e=>{const a=e.target.closest("a[data-sp]");if(!a)return;school="All";renderSB();const c=[...document.querySelectorAll(".sp")].find(x=>x.dataset.n===a.dataset.sp);if(c){e.preventDefault();c.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center",inline:"center"});c.focus({preventScroll:true})}});
 renderSB();
 select(sel);
 
@@ -216,8 +216,9 @@ let wasNight=FX.night();
 const tick=()=>{const n=FX.night();$("clock").textContent=`Singapore time ${FX.sgTime()} · ${n?"night: the keeps have lit their lamps":"day"}`;if(n!==wasNight){wasNight=n;draw()}};tick();setInterval(tick,60000);
 (async()=>{const el=$("advlog"),{user,repo}=CONFIG.github;
   if(!user||!repo){el.innerHTML='<li class="k">Appears once the site is on GitHub and CONFIG.github is set in data/quests.js.</li>';return}
-  try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/commits?per_page=6`);if(!r.ok)throw new Error(r.status);const js=await r.json();
-    el.innerHTML=js.map(c=>`<li><span class="k">${esc(String(c.commit.author.date).slice(0,10))}</span> ${esc(String(c.commit.message).split("\n")[0])}</li>`).join("")||'<li class="k">No deeds recorded yet.</li>'}
+  try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/commits?per_page=30`);if(!r.ok)throw new Error(r.status);const js=await r.json();
+    const generic=/^(Add files via upload|(Create|Update|Delete|Rename|Upload) \S+|Initial commit|Merge .*)$/i,deeds=js.map(c=>[String(c.commit.author.date).slice(0,10),String(c.commit.message).split("\n")[0]]).filter(([,m])=>!generic.test(m.trim())).slice(0,6);
+    el.innerHTML=deeds.map(([d,m])=>`<li><span class="k">${esc(d)}</span> ${esc(m)}</li>`).join("")||'<li class="k">New deeds will be recorded here as quests are completed.</li>'}
   catch{el.innerHTML='<li class="k">The ravens could not reach GitHub just now.</li>'}})();
 const route=()=>{if(location.hash==="#summary")openRec()};route();window.addEventListener("hashchange",route);
 
@@ -225,3 +226,9 @@ const route=()=>{if(location.hash==="#summary")openRec()};route();window.addEven
 $("creds").textContent=CREDS;
 $("ccnalede").textContent=CCNA.passed?"Joel has cleared all six halls and claimed the CCNA.":CCNA.days>0?`The final assault on the halls is set for ${CCNA.nice}: ${CCNA.days} day${CCNA.days===1?"":"s"} to go.`:CCNA.days===0?"Today is the day of the final assault. Wish him a natural 20.":"The final assault has happened. The result will be recorded here soon.";
 $("ccnadrop").textContent=CCNA.passed?"Claimed! Joel is CCNA certified.":`Falls from the sixth hall on ${CCNA.nice}. Not yet claimed.`;
+
+/* ===== spellbook: sideways scroller with buttons and arrow keys ===== */
+{const sb=$("sb"),step=d=>{const c=sb.querySelector(".sp");const w=c?c.getBoundingClientRect().width+16:300;sb.scrollBy({left:d*w*Math.max(1,Math.floor(sb.clientWidth/w)),behavior:reduce?"auto":"smooth"})};
+$("sbprev").onclick=()=>step(-1);$("sbnext").onclick=()=>step(1);
+sb.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}});
+$("sbf").addEventListener("click",()=>{sb.scrollLeft=0});}
