@@ -1,0 +1,8 @@
+# Jekyll settings for GitHub Pages. index.html is served as-is; only the scrolls are built from Markdown.
+title: "The Chronicle of Joel Koh"
+description: "An interactive 16-bit quest log of infrastructure, security and project leadership."
+markdown: kramdown
+exclude: [README.md, LICENSE, .htmlvalidate.json, .lighthouserc.json, node_modules]
+defaults:
+  - scope: {path: "scrolls"}
+    values: {layout: scroll}

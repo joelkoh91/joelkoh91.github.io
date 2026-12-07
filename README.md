@@ -1,0 +1,62 @@
+# The Chronicle of Joel Koh
+
+![Quest checks](https://github.com/joelkoh91/joelkoh91.github.io/actions/workflows/ci.yml/badge.svg)
+
+**Live site:** https://joelkoh91.github.io · **Plain summary:** add `#summary` to the address
+
+![The realm map, character frame and quest log](assets/screenshot.png)
+
+## In three lines
+
+- AI-enabled project manager (MBA, PMP, CSM) who has completed all eleven modules of Red Alpha's Enterprise Specialist Training Programme, cohort 8, Singapore. Earlier: QA engineering (Razer, Dell), wealth planning (DBS), strategic alliances (Doxa), two founded ventures, and the go-to-market launch of CODE-X.
+- Hands-on with pfSense, Snort, Suricata, Zeek, Nessus, Nipper, Cisco Packet Tracer (OSPF, EIGRP), Active Directory, PowerShell, Linux and Bash, Python, ESXi, TrueNAS, Zabbix, AWS, Terraform, Ansible, Docker and Kubernetes.
+- CCNA 200-301 exam on 19 December 2026; PMI CPMAI targeted for mid 2027. Not open to new roles (under bond until January 2030).
+
+## What the site is
+
+A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art map, each skill is a cleric's spell, and the character sheet is worked out from the modules actually completed.
+
+- **Realm map:** 11 modules as keeps, with a day and night cycle that follows Singapore time.
+- **Character sheet:** D&D 5e layout. Scores, skills and spell slots are calculated from progress, never typed in.
+- **Spellbook:** every technical skill written as a cleric spell, with the real tool as its "arcane focus".
+- **Skill checks:** d20 rolls against real operations scenarios, showing the odds.
+- **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
+- **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
+- **Achievements**, an adventure log of recent commits, and optional 8-bit sound.
+
+## Updating the quest log
+
+Everything lives in [`data/quests.js`](data/quests.js).
+
+1. Change a module's `st` to `"cleared"`, `"current"` or `"locked"`.
+2. Commit with a message worth reading, such as `Clear Operating Systems: processes, memory, hooking`. It appears in the site's Adventure log.
+
+The level, XP, ability scores, skills, spells, bosses and skill-check odds all update from that one change.
+
+### Lab write-ups ("scrolls")
+
+Write-ups live in [`scrolls/`](scrolls/) as Markdown. To add a new one:
+
+1. Copy an existing scroll, keeping the front matter, and write it. Never include real IPs, credentials or course material.
+2. Set `scroll:true` on that module in `data/quests.js`, so the quest log links to it.
+
+## How it's built
+
+Plain HTML, CSS and JavaScript, with no framework and no build step. GitHub Pages serves `index.html` as-is and builds only the scrolls with Jekyll. The pixel art is drawn in code: map sprites on a low-resolution canvas scaled up with crisp pixels, and UI sprites as SVG. The fonts are self-hosted (Jacquarda Bastarda 9, Pixelify Sans, VT323, all under the SIL Open Font License).
+
+```
+index.html          the page
+css/style.css       styles and self-hosted fonts
+data/quests.js      everything you edit: modules, skills, spells, encounters, contact
+js/sprites.js       pixel art and the 9-slice window frames
+js/fx.js            achievements, sound, Singapore day and night
+js/app.js           map, quest log, character sheet, spellbook, skill checks
+js/games.js         boss battles, Subnet Sigils, Firewall Keep
+js/terminal.js      the retro shell
+scrolls/            lab write-ups (Markdown, built by Jekyll)
+.github/workflows/  CI: JS syntax, HTML validation, link check, Lighthouse
+```
+
+Every push runs the **Quest checks** workflow: JavaScript syntax, HTML validation, an offline link check and a Lighthouse audit.
+
+To preview it locally, run `python3 -m http.server` in this folder and open http://localhost:8000.

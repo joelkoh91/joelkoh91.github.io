@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Joel's Quest Log</title>
+<meta name="description" content="Joel Koh: AI-enabled project manager retraining in infrastructure and security at Red Alpha ESTP. An interactive 16-bit chronicle of modules cleared, skills, and the CCNA quest.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Chronicle of Joel Koh">
+<meta property="og:description" content="A martial cleric's quest log: infrastructure, security and project leadership, told as a 16-bit RPG.">
+<meta property="og:image" content="https://joelkoh91.github.io/assets/og.png">
+<meta property="og:url" content="https://joelkoh91.github.io/">
+<link rel="canonical" href="https://joelkoh91.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="preload" href="assets/fonts/pixelify-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+<script src="js/sprites.js"></script>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <h1>The Chronicle of Joel Koh</h1>
+  <p class="sub">A true account of a project manager who took up the adventurer's road with the guild of Red Alpha, cleared all eleven of its realms, and now marches on the CCNA.</p>
+  <div class="unit">
+    <div class="frame por" aria-hidden="true"><span id="crest"></span><span class="lv" id="lvbadge"></span></div>
+    <div>
+      <div class="nm">Joel Koh <span class="k" style="font-family:VT323;font-weight:400">· 许嘉晋</span></div>
+      <div class="cls" id="clsline"></div><div class="k" style="margin:-4px 0 6px">Heavy plate, a shield bearing the gold sun, a morningstar in hand</div>
+      <div class="bar hp"><i id="hpf" style="width:100%"></i><span id="hpt"></span></div>
+      <div class="bar xp"><i id="xpf"></i><span id="xpt"></span></div>
+    </div>
+    <div class="cta"><button type="button" id="goroll">Roll a skill check</button><button type="button" id="rec">Plain summary for recruiters</button></div>
+  </div>
+  <div class="tools"><button type="button" id="termbtn">Terminal (~)</button><button type="button" id="achbtn">Achievements</button><button type="button" id="snd" aria-pressed="false">Sound: off</button><button type="button" id="scan" aria-pressed="true">Scanlines: on</button></div>
+</div></header>
+
+<nav class="abar" aria-label="Sections (keys 1 to 8)" id="abar"></nav>
+
+<section class="band" id="map"><div class="wrap">
+  <div class="maphead"><h2>The Realm of ESTP #8</h2><span class="k clock" id="clock"></span></div>
+  <p class="lede">Eleven keeps lie on the road, one for each training module. Red banners mark realms cleared, a gold mark shows any quest underway, and fog hides what lies ahead. Choose a keep to read its quest.</p>
+  <div class="realm">
+    <div class="frame mapf"><div class="fig" id="fig"><canvas id="cv" aria-hidden="true"></canvas><div id="locs"></div></div></div>
+    <article class="page ql" id="ql" aria-live="polite"></article>
+  </div>
+</div></section>
+
+<section class="band" id="sheet"><div class="wrap">
+  <h2>Character sheet</h2>
+  <p class="lede">Scores are earned, not rolled. Every adventurer starts at 10; each cleared realm adds points to the abilities it trains, and a long career before the guild adds the rest. Tap a score to see where it came from.</p>
+  <div class="page">
+    <div class="cs-top">
+      <div class="cs-name"><span class="lbl">Character name</span><b>Joel Koh</b></div>
+      <div class="cs-meta" id="meta"></div>
+    </div>
+    <div class="cs-body">
+      <div class="abil">
+        <div class="ab" id="abil"></div>
+        <div>
+          <div class="box"><div class="row"><span class="v" id="pb"></span><span class="px" style="font-size:16px;font-weight:700">Proficiency bonus</span></div></div>
+          <div class="box"><span class="lbl">Saving throws</span><div id="saves"></div></div>
+          <div class="box"><span class="lbl">Provenance</span><div class="prov" id="prov">Tap an ability score.</div></div>
+        </div>
+      </div>
+      <div>
+        <div class="trio" id="trio"></div>
+        <div class="box" id="hpbox"></div>
+        <div class="box" id="cast"></div>
+        <div class="box"><span class="lbl">Skills</span><div id="skills"></div><p style="font-size:17px;margin:6px 0 0;color:#6a4f28">Filled: proficient. Red: expertise. Half: training now. Empty: not yet trained.</p></div>
+      </div>
+      <div class="c3">
+        <div class="box feat"><span class="lbl">Features and traits</span>
+          <p><b>Divine Domain: Bastion.</b> Clerics of the Bastion keep the walls of the realm: firewalls, sentries, backups and the roads between keeps. Bonus proficiency with heavy armour and martial weapons.</p>
+          <p><b>Channel Divinity.</b> Twice per rest: Turn Undead, Inspire the Party or Contingency Plan. See the spellbook.</p>
+          <p><b>Bridge-Builder.</b> Speaks fluently to engineers, executives, banks and vendors, with a grounding in business psychology. Advantage on checks to turn a technical risk into a business decision.</p>
+          <p><b>Officer's Bearing.</b> Served as an Infantry Officer, rising to Lieutenant, and completed the Jungle Confidence Course. Keeps a steady head when the alerts start.</p>
+          <p><b>Field Auditor.</b> Tested releases at Razer, then oversaw 5 suppliers across China and Vietnam at Dell. Cannot be surprised by a missing test case.</p>
+          <p><b>Founder's Grit.</b> Founded The Listed, a mobile app, and Tanukie, an e-commerce store of 3,000+ SKUs. Can start a venture from nothing once per long rest.</p>
+          <p><b>Decorated.</b> Three Dell Winning Together Awards; first place, LG HR Garage Competition.</p>
+          <p><b>Guild Training.</b> Completed all eleven modules of Red Alpha's Enterprise Specialist Training Programme, cohort 8, in Singapore.</p>
+        </div>
+        <div class="box feat"><span class="lbl">Proficiencies and languages</span>
+          <p><b>Credentials:</b> <span id="creds">MBA, PMP, CSM, ICAgile Certified Professional.</span></p>
+          <p><b>Tongues:</b> English and Chinese (native); Korean and Japanese (working basics); Python, Bash, PowerShell, SQL, HCL (Terraform) and YAML (Ansible).</p>
+          <p><b>Schooling:</b> MBA, Yonsei University (2016–2018); Bachelor of Accountancy, NTU (2012–2015); Specialist Diploma in Business Psychology, SMF Institute (2012–2013).</p>
+          <p><b>Armour and weapons:</b> light, medium and heavy armour, shields, simple and martial weapons.</p>
+          <p><b>Equipment:</b> plate armour, a shield bearing the gold sun, a morningstar, a holy symbol, a well-worn laptop.</p>
+          <p><b>Tools:</b> pfSense, Snort, Suricata, Zeek, Nessus, Nipper, Cisco Packet Tracer, VMware ESXi, TrueNAS, Zabbix, AWS.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="spells"><div class="wrap">
+  <h2>Spellbook</h2>
+  <p class="lede">Every technical skill, written as a spell. The arcane focus is the real tool, and each spell names the realm where it was learned. Spells from realms still ahead are greyed out.</p>
+  <div class="sbf" id="sbf"></div>
+  <div class="sb" id="sb"></div>
+</div></section>
+
+<section class="band" id="check"><div class="wrap">
+  <h2>Skill check</h2>
+  <p class="lede">Choose an encounter from a real day in operations. Joel rolls a d20 and adds his skill bonus from the character sheet. Meet the DC and the tale tells how he handles it. Untrained skills roll with a smaller bonus.</p>
+  <div class="chk">
+    <div class="enc" id="enc"></div>
+    <div class="frame">
+      <div class="roller">
+        <div class="diebox" id="die" role="button" tabindex="0" aria-label="Roll the d20"><canvas id="dcv" width="42" height="42"></canvas><b id="dn">20</b></div>
+        <div class="math" id="math"><span class="k">Pick an encounter, then roll.</span></div>
+      </div>
+      <p class="tell" id="tell"></p>
+      <div class="opts"><button type="button" id="roll">Roll d20</button><button type="button" id="adv" aria-pressed="false">Advantage (coffee in hand)</button></div>
+      <ul class="log" id="log"></ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="arena"><div class="wrap">
+  <h2>Training grounds</h2>
+  <p class="lede">Test the adventurer's skills yourself. Fight the bosses of the realms he has reached with the spells he has actually learned, race the clock on subnetting, or hold the firewall against a stream of packets.</p>
+  <div class="tabs" id="artabs"></div>
+  <div id="ar-battle">
+    <div class="bat">
+      <div class="bosslist" id="bosslist"></div>
+      <div>
+        <div class="bscreen" id="bscreen" tabindex="0" aria-label="Battle screen. Arrow keys move the cursor, Enter selects, Escape goes back.">
+          <div class="bfield">
+            <div class="ibox ebox"><div class="irow"><b id="ename">???</b><span id="elv"></span></div><div class="hpw"><span>HP</span><div class="hpb2"><i id="ehp"></i></div></div></div>
+            <div class="plat eplat"></div><div class="esprite" id="esprite"></div>
+            <div class="plat pplat"></div><div class="psprite" id="psprite"></div>
+            <div class="ibox pbox"><div class="irow"><b>JOEL</b><span id="plv"></span></div><div class="hpw"><span>HP</span><div class="hpb2"><i id="php"></i></div></div><div class="hpn" id="phpn"></div></div>
+          </div>
+          <div class="bbottom"><div class="msg" id="bmsg" aria-live="polite"></div><div class="menu" id="bmenu" role="menu" hidden></div></div>
+        </div>
+        <details class="blogd"><summary>Battle log (with the real skill behind each move)</summary><ul class="blog" id="blog"></ul></details>
+      </div>
+    </div>
+  </div>
+  <div id="ar-subnet" hidden>
+    <div class="frame sig">
+      <p class="px stat3" id="sgstat"></p>
+      <p class="qq" id="sgq"></p>
+      <div class="opts4" id="sgopts"></div>
+      <p id="sgfb" aria-live="polite"></p>
+      <button type="button" id="sgstart">Start the sixty seconds</button>
+    </div>
+  </div>
+  <div id="ar-fw" hidden>
+    <div class="fwgrid">
+      <div class="page"><p class="lab" style="margin-top:0">Firewall policy, read top to bottom</p>
+        <ol class="policy"><li>Allow TCP 443 to the web server 10.0.1.10</li><li>Allow TCP 22 only from the admin net 10.0.9.0/24</li><li>Allow UDP 53 to the DNS resolver 10.0.1.53</li><li>Deny everything else</li></ol>
+        <p style="margin:0">Packets march on the gate. Allow or deny each one before it arrives: anything that reaches the gate unchecked gets through. Keys: A to allow, D to deny.</p></div>
+      <div class="frame">
+        <p class="px" id="fwstat"></p>
+        <div class="lane" aria-hidden="true"><span class="pkt" id="pkt" hidden></span><span class="gate"></span></div>
+        <div class="acts"><button type="button" id="fwallow" disabled>Allow (A)</button><button type="button" id="fwdeny" disabled>Deny (D)</button><button type="button" id="fwstart">Defend the keep</button></div>
+        <p id="fwfb" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="halls"><div class="wrap">
+  <h2>The Six Halls of the CCNA</h2>
+  <p class="lede">Beneath the realm lies the CCNA 200-301, six halls deep, one for each exam domain. Each hall is drawn to its share of the exam. The Cisco Networking keep on the map is where he trained. <span id="ccnalede"></span></p>
+  <div class="halls" id="hallsl"></div>
+  <div class="legend frame"><b>Legendary drop: CCNA certification</b><span class="k"><span id="ccnadrop"></span> Weights from Cisco's v1.1 exam blueprint.</span></div>
+</div></section>
+
+<section class="band" id="camp"><div class="wrap">
+  <h2>Chronicles of earlier ages</h2>
+  <p class="lede">Before he took up the road, Joel fought other campaigns. Each left loot he still carries: infrastructure work is project work, and every lab has a scope, dependencies and a rollback plan.</p>
+  <div class="ch" id="ch"></div>
+</div></section>
+
+<section class="band" id="tavern"><div class="wrap">
+  <h2>The Tipsy Packet tavern</h2>
+  <div class="tav">
+    <div class="frame">
+      <p style="margin:0">Pull up a stool by the fire, traveller. <b id="seek"></b> Fellow trainees, engineers and curious travellers are still welcome to talk shop or swap lab notes.</p>
+      <ul>
+        <li><span class="k">Send a raven:</span> <span id="mail"></span></li>
+        <li><span class="k">Guild register:</span> <span id="li"></span></li>
+        <li><span class="k">Guestbook:</span> <span id="gb"></span></li>
+      </ul>
+    </div>
+    <div><div class="frame" style="margin-bottom:16px"><p class="lab" style="margin:0 0 6px">Adventure log: latest deeds</p><ul class="alog" id="advlog"><li class="k">Loading…</li></ul></div><p style="margin-top:0">Carry this banner back to your own hall:</p><div class="b88" role="img" aria-label="Joel's Quest Log button">JOEL'S<br>QUEST LOG</div></div>
+  </div>
+</div></section>
+<footer>Set down in the year 2026 by Joel Koh · Hosted on Neocities · No dragons were harmed in the making of these labs</footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="ovt">
+  <div class="page"><h3 id="ovt">Joel Koh: plain summary</h3><div id="ovb"></div>
+  <div class="btns"><button type="button" id="copy">Copy text</button><button type="button" id="close">Close</button></div></div>
+</div>
+<div class="toast frame" id="toast" role="status"></div>
+
+<div class="ov" id="achov" role="dialog" aria-modal="true" aria-labelledby="acht">
+  <div class="page"><h3 id="acht">Achievements</h3><p style="margin-top:0">Earned by exploring this page. They are kept in your own browser only.</p><div class="achl" id="achl"></div>
+  <div class="btns"><button type="button" id="achclose">Close</button></div></div>
+</div>
+<div class="term" id="term" role="dialog" aria-modal="true" aria-label="Terminal">
+  <div class="tw"><div class="thead"><span class="px">joel@questlog: ~</span><button type="button" id="tclose">Close</button></div>
+  <div class="tout" id="tout" aria-live="polite"></div>
+  <form class="tin" id="tform" autocomplete="off"><label for="tin">joel@questlog:~$</label><input id="tin" type="text" spellcheck="false" autocapitalize="off" aria-label="Command"><button type="submit" class="tgo">Run</button></form></div>
+</div>
+
+<script src="data/quests.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+<script src="js/games.js"></script>
+<script src="js/terminal.js"></script>
+</body>
+</html>
