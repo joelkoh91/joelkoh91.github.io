@@ -38,7 +38,10 @@ const mh=document.createElement("div");mh.className="mhero";mh.setAttribute("ari
 const HF={stand:pxsvg(SPR.hero,3),walk:pxsvg(SPR.heroWalk,3)};let MP=[],mapGW=0,hp=null,hw=null,hat=curI;
 const rest=i=>{const[x,y]=MP[i];return[x-28<4?x+10:x-28,y-10]},restFace=i=>MP[i][0]-28<4,road=i=>{const[x,y]=MP[i];return[x-9,y-9]};
 const put=(ctx,rows,x,y,over)=>rows.forEach((row,j)=>[...row].forEach((c,i)=>{const col=(over&&over[c])||PAL[c];if(c!=="."&&col){ctx.fillStyle=col;ctx.fillRect(x+i,y+j,1,1)}}));
-const KEEPCOL={cleared:{W:"#ecdcb4",w:"#b8955a"},current:{W:"#c6ebb0",w:"#7fae6a"},locked:{W:"#b9b09a",w:"#8f8670"}};
+/* keeps wear their realm's colours; a locked realm's colours are faded into the fog */
+const fade=h=>{const n=parseInt(h.slice(1),16),m=(v,g)=>Math.round(v*.35+g*.65);return"#"+[m(n>>16,0xb0),m((n>>8)&255,0xa8),m(n&255,0x94)].map(v=>v.toString(16).padStart(2,"0")).join("")};
+const realmOf=id=>REALMS[id]||{wall:{W:"#ecdcb4",w:"#b8955a",T:"#6b4a1e"},flag:["xxxxxxx","xxxxxxx","xxxxxxx","xxxxxxx","xxxxxxx"],p:{x:"#b32828"},why:"the realm's colours"};
+const realmCol=(m,extra)=>{const R=realmOf(m.id),c={...R.wall,...R.p};if(m.st==="locked")Object.keys(c).forEach(k=>{c[k]=fade(c[k])});return{...c,...extra}};
 function draw(){
   const W=fig.clientWidth,H=fig.clientHeight;if(!W)return;
   const S=3,gw=Math.ceil(W/S),gh=Math.ceil(H/S);cv.width=gw;cv.height=gh;
@@ -68,8 +71,8 @@ function draw(){
   seg(curI,M.length-1,"#a07a5a",1,5);seg(0,curI,"#8f1d1d",2,4);
   const night=FX.night();if(night){ctx.fillStyle="rgba(14,16,48,.5)";ctx.fillRect(0,0,gw,gh);ctx.fillStyle="#fff8e6";for(let i=0;i<gw*gh/500;i++)ctx.fillRect(Math.floor(rnd()*gw),Math.floor(rnd()*gh),1,1)}
   /* keeps */
-  M.forEach((m,i)=>{const[x,y]=P[i],kx=x-8,ky=y-7;put(ctx,SPR.keep,kx,ky,night?{...KEEPCOL[m.st],O:"#f5c542"}:KEEPCOL[m.st]);
-    if(m.st==="cleared")put(ctx,SPR.flag,kx+12,ky-6);
+  M.forEach((m,i)=>{const[x,y]=P[i],kx=x-8,ky=y-7;put(ctx,SPR.keep,kx,ky,realmCol(m,night&&m.st!=="locked"?{O:"#f5c542"}:{}));
+    put(ctx,banner(m.id),kx+11,ky-8,realmCol(m));
     if(m.st==="locked"){ctx.fillStyle="#fbf4e2";for(let yy=ky+2;yy<ky+16;yy++)for(let xx=kx-3;xx<kx+19;xx++)if((xx+yy)%2===0&&rnd()<.55)ctx.fillRect(xx,yy,1,1)}
     if(i===sel){ctx.fillStyle="#d4a944";for(let xx=kx-3;xx<kx+19;xx++)if(xx%2===0){ctx.fillRect(xx,ky+16,1,1)}}});
   const[hx,hy]=P[curI];MP=P;heroPlace(gw!==mapGW);mapGW=gw;
@@ -88,9 +91,9 @@ function walkTo(b){
   const pts=[{p:hp.slice()}];if(!hw)pts.push({p:road(hat),k:hat});const dir=b>=from?1:-1;for(let k=from;k!==b+dir;k+=dir)pts.push({p:road(k),k});pts.push({p:rest(b)});
   const P2=pts.filter((q,i)=>i===0||Math.hypot(q.p[0]-pts[i-1].p[0],q.p[1]-pts[i-1].p[1])>.5);const lens=P2.slice(1).map((q,i)=>Math.hypot(q.p[0]-P2[i].p[0],q.p[1]-P2[i].p[1])),tot=lens.reduce((a,c)=>a+c,0);
   if(tot<1){hat=b;heroAt(rest(b),restFace(b));return}
-  const v=Math.max(.06,tot/2200),t0=performance.now();hw={pts:P2,seg:0,to:b,raf:0};mh.classList.add("walking");
+  const v=Math.max(.06,tot/2200),t0=performance.now();hw={pts:P2,seg:0,to:b,raf:0,from:hw&&hw.from!=null?hw.from:from};mh.classList.add("walking");
   const step=now=>{let dist=(now-t0)*v,i=0;while(i<lens.length-1&&dist>lens[i]){dist-=lens[i];i++}hw.seg=i;
-    if(i>=lens.length-1&&dist>=lens[i]){hw=null;hat=b;mh.classList.remove("walking");mh.innerHTML=HF.stand;heroAt(rest(b),restFace(b));return}
+    if(i>=lens.length-1&&dist>=lens[i]){if(Math.abs(b-hw.from)===M.length-1)FX.ach("pilgrim");hw=null;hat=b;mh.classList.remove("walking");mh.innerHTML=HF.stand;heroAt(rest(b),restFace(b));return}
     const a=P2[i].p,c=P2[i+1].p,f=Math.min(1,dist/lens[i]),dx=c[0]-a[0];heroAt([a[0]+dx*f,a[1]+(c[1]-a[1])*f],Math.abs(dx)>.5?dx<0:mh.classList.contains("left"));
     const fr=Math.floor((now-t0)/140)%2;if(fr&&mh.innerHTML!==HF.walk)FX.sfx("step",{vol:.5});mh.innerHTML=fr?HF.walk:HF.stand;hw.raf=requestAnimationFrame(step)};
   hw.raf=requestAnimationFrame(step)}
@@ -103,7 +106,7 @@ function select(i,focus){
   if(focus){const b=locs.querySelector(`[data-i="${sel}"]`);b&&b.focus()}
   const learned=SP.filter(s=>s[9]===sel).map(s=>`<a href="#spells" data-sp="${esc(s[0])}">${esc(s[0])}</a>`).join(" · ");
   $("ql").innerHTML=`<div class="qhead"><span class="px" style="color:#6a4f28;font-size:15px;font-weight:700">Quest ${sel+1} of ${M.length}</span><span class="tag s-${m.st}">${ST[m.st]}</span></div>
-  <h3>${esc(m.z)}</h3><p class="from">ESTP #8 module: ${esc(m.c)}${m.d?" · "+esc(m.d):""}</p>
+  <h3 class="qtitle"><span class="qflag" title="Banner: ${esc(realmOf(m.id).why)}">${pxsvg(realmOf(m.id).flag,4,realmCol(m))}</span>${esc(m.z)}</h3><p class="from">ESTP #8 module: ${esc(m.c)}${m.d?" · "+esc(m.d):""}</p>
   <p style="margin:0">${esc(m.t)}</p>
   <p class="lab">Objectives</p><ul>${m.q.map(q=>`<li class="${done?"done":""}">${esc(q)}</li>`).join("")}</ul>
   <p class="lab">${done?"Boss slain":lock?"Rumoured boss":"Boss ahead"}</p><p style="margin:0">${esc(m.boss[0].toUpperCase()+m.boss.slice(1))}</p>
@@ -210,15 +213,18 @@ document.addEventListener("keydown",e=>{
 
 /* ===== settings, achievements, adventure log, clock ===== */
 FX.onAch(a=>{toast(`Achievement unlocked: ${a[1]}`);achCount()});
-const achCount=()=>{$("achbtn").textContent=`Achievements ${Object.keys(FX.got()).length}/${FX.A.length}`};achCount();
-$("snd").onclick=()=>{const v=!FX.sound();FX.setSound(v);$("snd").setAttribute("aria-pressed",String(v));$("snd").textContent=v?"Sound: on":"Sound: off";if(v){FX.ach("bard");FX.sfx("ok")}};
+const achCount=()=>{$("achbtn").textContent=`Achievements ${FX.count()}/${FX.A.length}`};achCount();
+$("snd").onclick=()=>{const v=!FX.sound();FX.setSound(v);$("snd").setAttribute("aria-pressed",String(v));$("snd").textContent=v?"Sound: on":"Sound: off";if(v){MUSIC.prep();FX.ach("bard");FX.sfx("ok")}};
+$("mus").onclick=()=>{const v=!MUSIC.on();MUSIC.setOn(v);$("mus").setAttribute("aria-pressed",String(v));$("mus").textContent=v?"Music: on":"Music: off";if(v)FX.ach("bard")};
 $("scan").onclick=()=>{const off=document.body.classList.toggle("noscan");$("scan").setAttribute("aria-pressed",String(!off));$("scan").textContent=off?"Scanlines: off":"Scanlines: on";if(!off){const c=$("crt");c.classList.remove("boot");void c.offsetWidth;c.classList.add("boot");setTimeout(()=>c.classList.remove("boot"),700)}};
 const achov=$("achov");
-$("achbtn").onclick=()=>{FX.sfx("open");const g=FX.got();$("achl").innerHTML=FX.A.map(a=>`<div class="achi${g[a[0]]?"":" off"}">${pxsvg(SPR.trophy,5)}<div><b class="px">${esc(a[1])}</b><br>${esc(a[2])}${g[a[0]]?"":" <span class=\"k\">(locked)</span>"}</div></div>`).join("");achov.classList.add("on");$("achclose").focus()};
+$("achbtn").onclick=()=>{FX.sfx("open");const g=FX.got();const groups=[...new Set(FX.A.map(a=>a[3]))];$("achl").innerHTML=`<p class="achsum">${FX.count()} of ${FX.A.length} unlocked</p>`+groups.map(gr=>{const list=FX.A.filter(a=>a[3]===gr);return`<h3 class="achg px">${esc(gr)} <span>${list.filter(a=>g[a[0]]).length}/${list.length}</span></h3>`+list.map(a=>`<div class="achi${g[a[0]]?"":" off"}">${pxsvg(SPR.trophy,5)}<div><b class="px">${esc(a[1])}</b><br>${esc(a[2])}${g[a[0]]?"":" <span class=\"k\">(locked)</span>"}</div></div>`).join("")}).join("");achov.classList.add("on");$("achclose").focus()};
 $("achclose").onclick=()=>{FX.sfx("close");achov.classList.remove("on");$("achbtn").focus()};
 achov.addEventListener("click",e=>{if(e.target===achov)$("achclose").click()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&achov.classList.contains("on"))$("achclose").click()});
 document.addEventListener("click",e=>{if(e.target.closest("button,a,.loc,[role=button]"))FX.sfx("click",{soft:true})});
+if(FX.night())FX.ach("owl");
+document.addEventListener("click",e=>{if(e.target.closest('a[href^="scrolls/"]'))FX.ach("reader")});
 const footObs=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))FX.ach("scholar")});footObs.observe(document.querySelector("footer"));
 let wasNight=FX.night();
 const tick=()=>{const n=FX.night();$("clock").textContent=`Singapore time ${FX.sgTime()} · ${n?"night: the keeps have lit their lamps":"day"}`;if(n!==wasNight){wasNight=n;draw()}};tick();setInterval(tick,60000);
@@ -252,4 +258,5 @@ $("ccnadrop").textContent=CCNA.passed?"Claimed! Joel is CCNA certified.":CCNA.da
 {const sb=$("sb"),step=d=>{const c=sb.querySelector(".sp");const w=c?c.getBoundingClientRect().width+16:300;sb.scrollBy({left:d*w*Math.max(1,Math.floor(sb.clientWidth/w)),behavior:reduce?"auto":"smooth"})};
 $("sbprev").onclick=()=>{FX.sfx("move");step(-1)};$("sbnext").onclick=()=>{FX.sfx("move");step(1)};
 sb.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}});
-$("sbf").addEventListener("click",()=>{sb.scrollLeft=0});}
+$("sbf").addEventListener("click",()=>{sb.scrollLeft=0});
+sb.addEventListener("scroll",()=>{if(sb.scrollWidth>sb.clientWidth+8&&sb.scrollLeft+sb.clientWidth>=sb.scrollWidth-4&&$("sbf").querySelector('[aria-pressed="true"]')?.dataset.s==="All")FX.ach("bookworm")},{passive:true});}

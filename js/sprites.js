@@ -53,3 +53,20 @@ SPR.boss={
 "cloud":{n:"Open-Bucket Kraken",p:{"k":"#1a1414","P":"#c0508a","p":"#8a2f62","S":"#f0a0c8","E":"#fff36a","L":"#c8ccd4","l":"#8a929e","A":"#5fb0e0"},r:["........kkkkkkk.........","......kkPPPPPPPkk.......",".....kPPSPPPPPPPpk......","....kPPSSPPPPPPPPpk.....","....kPPSPPPPPPPPPpk.....","....kPPPPPPPPPPPPpk.....","....kPPkkkPPPkkkPpk.....","....kPkEEkkPkEEkkpk.....","....kPkEkkPPkEkkPpk.....",".....kPPPPPPPPPPpk......","......kPPPPPPPPpk.......","..kk.kPPkPPPkPPPk.kk....",".kPPkPPk.kPPk.kPPkPPk...","kPk.kPk.kPPPPk.kPk.kPk..","kPk.kPk.kPkkPk.kPk.kPk..","kPk.kPPkPk..kPkPPk.kPPk.",".kPkkkPPk....kPPk..kkPk.","..kPPkkk......kk.kkLkPk.","...kkk..........kAAAAkk.",".............kkkkLLLLk..","..............kLLllLk...","..............kLLllLk...","...............kLLLk....","................kkk....."]}
 };
 const pxsvg=(rows,s,extra)=>{const w=rows[0].length,h=rows.length;let r="";rows.forEach((row,y)=>{let x=0;while(x<row.length){const c=row[x];let n=1;while(row[x+n]===c)n++;const col=(extra&&extra[c])||PAL[c];if(c!=="."&&col)r+=`<rect x="${x}" y="${y}" width="${n}" height="1" fill="${col}"/>`;x+=n}});return`<svg class="pxi" width="${w*s}" height="${h*s}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${r}</svg>`};
+/* Each realm's keep: wall colours (W light, w shade, T gate) and a banner whose emblem reflects the module.
+   Banner cloth is 7x5: x field, y emblem, z accent. */
+const REALMS={
+  "net-basics":{wall:{W:"#d3d7de",w:"#8e96a3",T:"#2f5fb3"},flag:["yyyyyyy","xxxxxxx","yyyyyyy","xxxxxxx","yyyyyyy"],p:{x:"#2f5fb3",y:"#e8f0ff"},why:"five stripes for the network layers"},
+  "linux":{wall:{W:"#e6eef2",w:"#9fb2bd",T:"#2b2b33"},flag:["xxyyyxx","xyxyxyx","xyyzyyx","xyyyyyx","xxyyyxx"],p:{x:"#2b2b33",y:"#f4f4f0",z:"#f5b52e"},why:"a penguin on black"},
+  "python":{wall:{W:"#cfe0b8",w:"#8aa86a",T:"#2f5f9e"},flag:["xxyyyyx","xyxxxxx","xxyyyxx","xxxxxyx","xyyyyxx"],p:{x:"#2f5f9e",y:"#f2c94c"},why:"a coiled serpent"},
+  "windows":{wall:{W:"#c8dcf2",w:"#7f9fc4",T:"#1f4fa0"},flag:["xxxxxxx","xyxyxyx","xyyyyyx","xyzyzyx","xxxxxxx"],p:{x:"#1f4fa0",y:"#f5c542",z:"#b32828"},why:"the crown of the domain"},
+  "os":{wall:{W:"#cdbde0",w:"#8d74ad",T:"#5b2e8c"},flag:["xxyxyxx","xyyyyyx","xxyzyxx","xyyyyyx","xxyxyxx"],p:{x:"#5b2e8c",y:"#d9c6f2",z:"#f5c542"},why:"a processor die"},
+  "cisco":{wall:{W:"#bfe2e2",w:"#6fa9ab",T:"#127c87"},flag:["yxxxxxy","xyxxxyx","xxxzxxx","xyxxxyx","yxxxxxy"],p:{x:"#127c87",y:"#f4f4f0",z:"#f5c542"},why:"crossed routes meeting at a router"},
+  "troubleshooting":{wall:{W:"#e8c49a",w:"#b07a45",T:"#6b4a1e"},flag:["xxxyyxx","xxyyxxx","xyyyyyx","xxxyyxx","xxyyxxx"],p:{x:"#e07b1f",y:"#2a1a0c"},why:"a lightning bolt for the outage"},
+  "compliance":{wall:{W:"#f4efe0",w:"#bdb294",T:"#2e8b4a"},flag:["xxxxxxy","xxxxxyx","yxxxyxx","xyxyxxx","xxyxxxx"],p:{x:"#2e8b4a",y:"#f7f3e6"},why:"a passed check"},
+  "enterprise":{wall:{W:"#a9adb5",w:"#6e737c",T:"#3b3f46"},flag:["xyyyyyx","xyyzyyx","xyzzzyx","xxyzyxx","xxxyxxx"],p:{x:"#4a4f57",y:"#b32828",z:"#f5c542"},why:"a shield on iron"},
+  "automation":{wall:{W:"#dcb27a",w:"#a3763a",T:"#6b4a1e"},flag:["xxyxyxx","xyyyyyx","yyxzxyy","xyyyyyx","xxyxyxx"],p:{x:"#9a6a2c",y:"#2a1a0c",z:"#f5c542"},why:"a turning gear"},
+  "cloud":{wall:{W:"#f4f8fc",w:"#b7cde0",T:"#4f9ed6"},flag:["xxxxxxx","xxyyxxx","xyyyyyx","yyyyyyy","xxxxxxx"],p:{x:"#6fb7e8",y:"#ffffff"},why:"a cloud in an open sky"}
+};
+/* banner on its pole: 8 wide, 8 tall */
+const banner=id=>{const f=(REALMS[id]||{flag:["xxxxxxx","xxxxxxx","xxxxxxx","xxxxxxx","xxxxxxx"]}).flag;return["K"+f[0],"K"+f[1],"K"+f[2],"K"+f[3],"K"+f[4],"K.......","K.......","K......."]};

@@ -16,13 +16,13 @@
 
 A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art map, each skill is a cleric's spell, and the character sheet is worked out from the modules actually completed.
 
-- **Realm map:** 11 modules as keeps, with a day and night cycle that follows Singapore time.
+- **Realm map:** 11 modules as keeps, each in its own colours and flying a banner for its topic (a penguin for Linux, a tick for Compliance, a cloud for Cloud), with a day and night cycle that follows Singapore time.
 - **Character sheet:** D&D 5e layout. Scores, skills and spell slots are calculated from progress, never typed in.
 - **Spellbook:** every technical skill written as a cleric spell, with the real tool as its "arcane focus".
 - **Skill checks:** d20 rolls against real operations scenarios, showing the odds.
 - **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
-- **Cisco lab:** in the terminal, `lab` shows a small router and switch topology; `ssh R1` or `ssh SW1` opens a simulated IOS CLI (abbreviations, `?` help, Tab completion, OSPF, VLANs, ping). A teaching toy, not real IOS.
+- **Cisco lab:** in the terminal, `lab` shows a router and switch topology with 11 challenges (`lab 3` for hints, `lab rogue` to plug in a rogue laptop). `ssh R1` or `ssh SW1` opens a simulated IOS CLI with abbreviations, `?` help, Tab completion, `show` filters and pings that really travel the model. A teaching lab, not real IOS.
 - **Achievements** (30, in six groups), an adventure log of recent commits, optional 8-bit sound effects, and optional original chiptune music: a looping map theme that crossfades into a battle loop during boss fights, plus a fanfare for achievements.
 
 ## Updating the quest log
@@ -33,6 +33,8 @@ Everything lives in [`data/quests.js`](data/quests.js).
 2. Commit with a message worth reading, such as `Clear Operating Systems: processes, memory, hooking`. It appears in the site's Adventure log.
 
 The level, XP, ability scores, skills, spells, bosses and skill-check odds all update from that one change.
+
+A keep's colours and banner are set in `REALMS` at the end of [`js/sprites.js`](js/sprites.js), keyed by the module's `id`. A new module without an entry there gets plain stone walls and a red banner until you add one.
 
 ### Lab write-ups ("scrolls")
 
@@ -59,7 +61,7 @@ Plain HTML, CSS and JavaScript, with no framework and no build step. GitHub Page
 index.html          the page
 css/style.css       styles and self-hosted fonts
 data/quests.js      everything you edit: modules, skills, spells, encounters, contact
-js/sprites.js       pixel art and the 9-slice window frames
+js/sprites.js       pixel art, the 9-slice window frames, and each realm's colours and banner
 js/fx.js            achievements, sound, Singapore day and night
 js/music.js         original chiptune scores, rendered in the browser into seamless loops
 js/app.js           map, quest log, character sheet, spellbook, skill checks
