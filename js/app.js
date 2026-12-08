@@ -1,4 +1,4 @@
-/* Core: header, map, quest log, character sheet, spellbook, skill checks, halls, chronicles, tavern, recruiter summary */
+/* Core: header, map, quest log, character sheet, spellbook, skill checks, halls, chronicles, tavern */
 const NAV=[["map","Map","map"],["sheet","Sheet","shield"],["spells","Spells","book"],["check","Roll","die"],["arena","Arena","swords"],["halls","CCNA","gate"],["camp","Past","banner"],["tavern","Tavern","mug"]];
 
 const $=id=>document.getElementById(id);
@@ -189,8 +189,7 @@ slot("li","LinkedIn",CONFIG.contact.linkedin,"add your LinkedIn link");
 if(CONFIG.contact.guestbook)slot("gb","Sign the guestbook",CONFIG.contact.guestbook,"");else $("gb").closest("li").remove();
 $("seek").textContent=CONFIG.seeking||"";
 
-/* ===== recruiter summary ===== */
-const ov=$("ov");
+/* ===== plain-text profile, used by the terminal (cat cv.txt) ===== */
 const TOOLS="pfSense, Snort, Suricata, Zeek, Nessus, Nipper, CIS Benchmarks, Cisco Packet Tracer (OSPF, EIGRP), Active Directory, Group Policy, PowerShell, Ubuntu and Bash, Python, VMware ESXi and Workstation, TrueNAS, RAID, Zabbix, AWS load balancers and CloudFront, Terraform, Ansible, Puppet, WinRM, Docker, Kubernetes";
 const SUMMARY=()=>({
   intro:"Joel Koh is an AI-enabled project manager (MBA, PMP, CSM) who has "+(M.every(m=>m.st==="cleared")?"completed all eleven modules of":"been training in infrastructure and security through")+" Red Alpha's Enterprise Specialist Training Programme, cohort 8, in Singapore. He "+(CCNA.passed?"holds the CCNA":`sits the CCNA 200-301 on ${CCNA.nice}`)+" and is working towards PMI's CPMAI"+CPM+".",
@@ -199,27 +198,17 @@ const SUMMARY=()=>({
   skills:SK.filter(s=>skill(s[0]).lvl>=1).map(s=>s[0]),tools:TOOLS,creds:CREDS,
   career:CAMPS.slice().reverse().map(c=>`${c[1]} (${c[2]}): ${c[3]}`),
   edu:["MBA, Yonsei University (2016–2018)","Bachelor of Accountancy, Nanyang Technological University (2012–2015)","Specialist Diploma in Business Psychology, SMF Institute of Higher Learning (2012–2013)"]});
-function openRec(){FX.ach("recruiter");const S=SUMMARY(),ul=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
-  $("ovb").innerHTML=`<p>${esc(S.intro)}</p>${S.seeking?`<p><b>${esc(S.seeking)}</b></p>`:""}<h4>Modules completed</h4>${ul(S.cleared)}${S.current.length?`<h4>In progress</h4>${ul(S.current)}`:""}${S.locked.length?`<h4>Coming up</h4>${ul(S.locked)}`:""}
-  <h4>Trained skills</h4><p style="margin:0">${S.skills.map(esc).join(", ")}</p><h4>Hands-on tools</h4><p style="margin:0">${esc(S.tools)}</p>
-  <h4>Credentials</h4><p style="margin:0">${esc(S.creds)}</p><h4>Career</h4>${ul(S.career)}<h4>Education</h4>${ul(S.edu)}<p class="k" style="margin-top:14px">Direct link to this summary: add #summary to the site address.</p>`;
-  ov.classList.add("on");$("close").focus()}
-$("rec").onclick=openRec;
-$("close").onclick=()=>{ov.classList.remove("on");if(location.hash==="#summary")history.replaceState(null,"",location.pathname+location.search);$("rec").focus()};
-ov.addEventListener("click",e=>{if(e.target===ov)$("close").click()});
 const toast=t=>{const el=$("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("on"),3800)};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("ovb").innerText);toast("Summary copied.")}catch{toast("Copy is blocked here. Select the text instead.")}};
 
 /* ===== keys: 1-7 jump, Escape closes, a hidden code ===== */
 const KON=["ArrowUp","ArrowUp","ArrowDown","ArrowDown","ArrowLeft","ArrowRight","ArrowLeft","ArrowRight","b","a"];let kp=0;
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"&&ov.classList.contains("on")){$("close").click();return}
-  if(!ov.classList.contains("on")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")&&/^[1-8]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$(NAV[+e.key-1][0]).scrollIntoView({behavior:reduce?"auto":"smooth"});
+  if(!document.querySelector(".ov.on")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||"")&&/^[1-8]$/.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey)$(NAV[+e.key-1][0]).scrollIntoView({behavior:reduce?"auto":"smooth"});
   kp=e.key===KON[kp]?kp+1:(e.key===KON[0]?1:0);
   if(kp===KON.length){kp=0;FX.ach("konami");toast("A wizard appears and grants +1 to all rolls. The CCNA, sadly, must still be passed by hand.")}
 });
 
-/* ===== settings, achievements, adventure log, clock, deep links ===== */
+/* ===== settings, achievements, adventure log, clock ===== */
 FX.onAch(a=>{toast(`Achievement unlocked: ${a[1]}`);achCount()});
 const achCount=()=>{$("achbtn").textContent=`Achievements ${Object.keys(FX.got()).length}/${FX.A.length}`};achCount();
 $("snd").onclick=()=>{const v=!FX.sound();FX.setSound(v);$("snd").setAttribute("aria-pressed",String(v));$("snd").textContent=v?"Sound: on":"Sound: off";if(v){FX.ach("bard");FX.sfx("ok")}};
@@ -239,7 +228,6 @@ const tick=()=>{const n=FX.night();$("clock").textContent=`Singapore time ${FX.s
     const generic=/^(Add files via upload|(Create|Update|Delete|Rename|Upload) \S+|Initial commit|Merge .*)$/i,deeds=js.map(c=>[String(c.commit.author.date).slice(0,10),String(c.commit.message).split("\n")[0]]).filter(([,m])=>!generic.test(m.trim())).slice(0,6);
     el.innerHTML=deeds.map(([d,m])=>`<li><span class="k">${esc(d)}</span> ${esc(m)}</li>`).join("")||'<li class="k">New deeds will be recorded here as quests are completed.</li>'}
   catch{el.innerHTML='<li class="k">The ravens could not reach GitHub just now.</li>'}})();
-const route=()=>{if(location.hash==="#summary")openRec()};route();window.addEventListener("hashchange",route);
 
 /* ===== CCNA countdown and credentials ===== */
 $("creds").textContent=CREDS;

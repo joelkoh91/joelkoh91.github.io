@@ -11,7 +11,6 @@ const FX=(()=>{
     ["hacker","Shell Access","Open the terminal"],
     ["sudo","Nice Try","Try sudo in the terminal"],
     ["konami","Cheat Code","Enter the old code"],
-    ["recruiter","Straight to the Point","Open the plain summary"],
     ["bard","Bard","Turn on the sound"],
     ["scholar","Scholar","Read the chronicle to the very end"],
     ["ospf","Full Adjacency","Bring OSPF up on R1 and ping 172.16.1.1"],

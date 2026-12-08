@@ -2,7 +2,7 @@
 
 ![Quest checks](https://github.com/joelkoh91/joelkoh91.github.io/actions/workflows/ci.yml/badge.svg)
 
-**Live site:** https://joelkoh91.github.io · **Plain summary:** add `#summary` to the address
+**Live site:** https://joelkoh91.github.io
 
 ![The realm map, character frame and quest log](assets/screenshot.png)
 
