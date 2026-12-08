@@ -38,7 +38,7 @@
 
 <section class="band" id="map"><div class="wrap">
   <div class="maphead"><h2>The Realm of ESTP #8</h2><span class="k clock" id="clock"></span></div>
-  <p class="lede">Eleven keeps lie on the road, one for each training module. Red banners mark realms cleared, a gold mark shows any quest underway, and fog hides what lies ahead. Choose a keep to read its quest.</p>
+  <p class="lede">Eleven keeps, one per training module, in learning order: fundamentals first, cloud last. Red banners mark realms cleared. Choose a keep to read its quest.</p>
   <div class="realm">
     <div class="frame mapf"><div class="fig" id="fig"><canvas id="cv" aria-hidden="true"></canvas><div id="locs"></div></div></div>
     <article class="page ql" id="ql" aria-live="polite"></article>
@@ -73,7 +73,6 @@
           <p><b>Divine Domain: Bastion.</b> Clerics of the Bastion keep the walls of the realm: firewalls, sentries, backups and the roads between keeps. Bonus proficiency with heavy armour and martial weapons.</p>
           <p><b>Channel Divinity.</b> Twice per rest: Turn Undead, Inspire the Party or Contingency Plan. See the spellbook.</p>
           <p><b>Bridge-Builder.</b> Speaks fluently to engineers, executives, banks and vendors, with a grounding in business psychology. Advantage on checks to turn a technical risk into a business decision.</p>
-          <p><b>Officer's Bearing.</b> Served as an Infantry Officer, rising to Lieutenant, and completed the Jungle Confidence Course. Keeps a steady head when the alerts start.</p>
           <p><b>Field Auditor.</b> Tested releases at Razer, then oversaw 5 suppliers across China and Vietnam at Dell. Cannot be surprised by a missing test case.</p>
           <p><b>Founder's Grit.</b> Founded The Listed, a mobile app, and Tanukie, an e-commerce store of 3,000+ SKUs. Can start a venture from nothing once per long rest.</p>
           <p><b>Decorated.</b> Three Dell Winning Together Awards; first place, LG HR Garage Competition.</p>
@@ -205,13 +204,14 @@
 <div class="term" id="term" role="dialog" aria-modal="true" aria-label="Terminal">
   <div class="tw"><div class="thead"><span class="px">joel@questlog: ~</span><button type="button" id="tclose">Close</button></div>
   <div class="tout" id="tout" aria-live="polite"></div>
-  <form class="tin" id="tform" autocomplete="off"><label for="tin">joel@questlog:~$</label><input id="tin" type="text" spellcheck="false" autocapitalize="off" aria-label="Command"><button type="submit" class="tgo">Run</button></form></div>
+  <form class="tin" id="tform" autocomplete="off"><label for="tin" id="tprompt">joel@questlog:~$</label><input id="tin" type="text" spellcheck="false" autocapitalize="off" aria-label="Command"><button type="submit" class="tgo">Run</button></form></div>
 </div>
 
 <script src="data/quests.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/app.js"></script>
 <script src="js/games.js"></script>
+<script src="js/ios.js"></script>
 <script src="js/terminal.js"></script>
 </body>
 </html>

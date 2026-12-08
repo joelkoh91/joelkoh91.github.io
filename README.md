@@ -22,6 +22,7 @@ A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art
 - **Skill checks:** d20 rolls against real operations scenarios, showing the odds.
 - **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
+- **Cisco lab:** in the terminal, `lab` shows a small router and switch topology; `ssh R1` or `ssh SW1` opens a simulated IOS CLI (abbreviations, `?` help, Tab completion, OSPF, VLANs, ping). A teaching toy, not real IOS.
 - **Achievements**, an adventure log of recent commits, and optional 8-bit sound.
 
 ## Updating the quest log
@@ -52,6 +53,7 @@ js/sprites.js       pixel art and the 9-slice window frames
 js/fx.js            achievements, sound, Singapore day and night
 js/app.js           map, quest log, character sheet, spellbook, skill checks
 js/games.js         boss battles, Subnet Sigils, Firewall Keep
+js/ios.js           the simulated Cisco IOS router and switch
 js/terminal.js      the retro shell
 scrolls/            lab write-ups (Markdown, built by Jekyll)
 .github/workflows/  CI: JS syntax, HTML validation, link check, Lighthouse

@@ -13,7 +13,10 @@ const FX=(()=>{
     ["konami","Cheat Code","Enter the old code"],
     ["recruiter","Straight to the Point","Open the plain summary"],
     ["bard","Bard","Turn on the sound"],
-    ["scholar","Scholar","Read the chronicle to the very end"]
+    ["scholar","Scholar","Read the chronicle to the very end"],
+    ["ospf","Full Adjacency","Bring OSPF up on R1 and ping 172.16.1.1"],
+    ["vlan","VLAN Warden","Put Fa0/2 on SW1 into VLAN 10 named USERS"],
+    ["jitl","Day 0 Lab","Find a nod to Jeremy's IT Lab"]
   ];
   let got={};
   try{got=JSON.parse(localStorage.getItem("ql-ach")||"{}")||{}}catch{got={}}

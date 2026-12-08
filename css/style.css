@@ -225,6 +225,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .thead button{font-size:13px;min-height:36px;padding:6px 10px}
 .tout{flex:1;overflow:auto;white-space:pre-wrap;font:20px/1.25 VT323,monospace;overflow-wrap:anywhere}
 .tout .cmd{color:#f1d27a}.tout .err{color:#ff8a7a}
+.term.ios .tout{white-space:pre;overflow-wrap:normal;font-size:clamp(14px,2.1vw,20px)}
+.term.ios .tin label{color:#7fd4ff}
 .tin{display:flex;gap:8px;align-items:center;font:20px VT323,monospace;flex-wrap:wrap}
 .tin input{flex:1;min-width:8em;background:transparent;border:0;border-bottom:2px solid #2f5f2f;color:#9dff9d;font:20px VT323,monospace;outline:none;min-height:40px}
 .tgo{font-size:13px;min-height:36px;padding:6px 12px}
