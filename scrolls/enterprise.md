@@ -30,6 +30,14 @@ Replayed attack captures through each sensor, triggered test outages for Zabbix,
 - **The Wazuh agent would not go active.** Switching the VM's disk controller from IDE to SATA fixed it.
 - **Zabbix alerts were too noisy at first.** Tuning trigger thresholds kept the alerts that mattered and cut the rest.
 
+## From the lab
+
+<figure><a href="../assets/scrolls/enterprise-wazuh-mimikatz.webp"><img src="../assets/scrolls/enterprise-wazuh-mimikatz.webp" alt="Wazuh threat-hunting view showing a Mimikatz execution alert" width="1918" height="682" loading="lazy"></a><figcaption>Wazuh flags Mimikatz the moment it runs on the Windows client: a custom level-12 rule built on Sysmon events.</figcaption></figure>
+
+<figure><a href="../assets/scrolls/enterprise-zabbix-trigger.webp"><img src="../assets/scrolls/enterprise-zabbix-trigger.webp" alt="Zabbix trigger form with problem and recovery expressions" width="1411" height="676" loading="lazy"></a><figcaption>A Zabbix trigger that fires when CPU stays above 80% for five minutes and only clears below 70%, so it doesn't flap.</figcaption></figure>
+
+<figure><a href="../assets/scrolls/enterprise-raid5-parity.webp"><img src="../assets/scrolls/enterprise-raid5-parity.webp" alt="Windows Storage Spaces showing a parity storage space" width="425" height="470" loading="lazy"></a><figcaption>RAID 5 in Windows Storage Spaces: a parity space striped across the pool's disks.</figcaption></figure>
+
 ## What I would do in production
 
 Tune detections against real baseline traffic before blocking anything, and route every alert into one SIEM with clear escalation owners.

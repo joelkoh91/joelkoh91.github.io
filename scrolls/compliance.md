@@ -29,6 +29,10 @@ published: true
 
 MECM would not install until its IIS and BITS prerequisites were in place; I worked through them one by one until the site came up.
 
+## From the lab
+
+<figure><a href="../assets/scrolls/compliance-mysat-checks.webp"><img src="../assets/scrolls/compliance-mysat-checks.webp" alt="MySAT security check results for the MySQL server" width="620" height="850" loading="lazy"></a><figcaption>MySAT's checks against the hardened MySQL server: role separation passes, and the logging and auditing gaps it flags become the fix list.</figcaption></figure>
+
 ## What I would do in production
 
 Run benchmark scans on a schedule with results tracked over time, and handle exceptions through a written risk-acceptance process instead of ad hoc changes.
