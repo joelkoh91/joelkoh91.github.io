@@ -92,10 +92,10 @@ function walkTo(b){
   const step=now=>{let dist=(now-t0)*v,i=0;while(i<lens.length-1&&dist>lens[i]){dist-=lens[i];i++}hw.seg=i;
     if(i>=lens.length-1&&dist>=lens[i]){hw=null;hat=b;mh.classList.remove("walking");mh.innerHTML=HF.stand;heroAt(rest(b),restFace(b));return}
     const a=P2[i].p,c=P2[i+1].p,f=Math.min(1,dist/lens[i]),dx=c[0]-a[0];heroAt([a[0]+dx*f,a[1]+(c[1]-a[1])*f],Math.abs(dx)>.5?dx<0:mh.classList.contains("left"));
-    mh.innerHTML=Math.floor((now-t0)/140)%2?HF.walk:HF.stand;hw.raf=requestAnimationFrame(step)};
+    const fr=Math.floor((now-t0)/140)%2;if(fr&&mh.innerHTML!==HF.walk)FX.sfx("step",{vol:.5});mh.innerHTML=fr?HF.walk:HF.stand;hw.raf=requestAnimationFrame(step)};
   hw.raf=requestAnimationFrame(step)}
-locs.addEventListener("click",e=>{const b=e.target.closest(".loc");if(b)select(+b.dataset.i,true)});
-locs.addEventListener("keydown",e=>{const f=e.target.closest(".loc"),at=f?+f.dataset.i:sel;if(e.key==="ArrowRight"){e.preventDefault();select(at+1,true)}if(e.key==="ArrowLeft"){e.preventDefault();select(at-1,true)}});
+locs.addEventListener("click",e=>{const b=e.target.closest(".loc");if(b){FX.sfx("select");select(+b.dataset.i,true)}});
+locs.addEventListener("keydown",e=>{const f=e.target.closest(".loc"),at=f?+f.dataset.i:sel;if(e.key==="ArrowRight"){e.preventDefault();FX.sfx("select");select(at+1,true)}if(e.key==="ArrowLeft"){e.preventDefault();FX.sfx("select");select(at-1,true)}});
 
 function select(i,focus){
   sel=(i+M.length)%M.length;const m=M[sel],done=m.st==="cleared",lock=m.st==="locked";draw();walkTo(sel);
@@ -163,12 +163,12 @@ function renderEnc(){
   $("math").innerHTML=`<span class="k">${esc(x[0])}</span><span class="big">d20 ${sgn(r.bonus)} vs DC ${x[2]}</span><span class="k">${esc(x[1])} bonus ${sgn(r.bonus)}: ${sgn(MOD(r.ab))} ${r.ab}${r.lvl>=1?` and ${r.lvl===2?"double ":""}proficiency`:""}. Chance to succeed: ${Math.round(p*100)}%${adv?" with advantage":""}.</span>`;
   $("tell").textContent="";
 }
-$("enc").addEventListener("click",e=>{const b=e.target.closest("button");if(b){enc=+b.dataset.i;renderEnc()}});
+$("enc").addEventListener("click",e=>{const b=e.target.closest("button");if(b){FX.sfx("move");enc=+b.dataset.i;renderEnc()}});
 $("adv").onclick=()=>{adv=!adv;$("adv").setAttribute("aria-pressed",String(adv));renderEnc()};
 function roll(){
   if(rolling)return;rolling=true;FX.sfx("roll");const x=ENC[enc],r=skill(x[1]);
   const a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*20),d=adv?Math.max(a,b):a,tot=d+r.bonus,ok=d===20||(d!==1&&tot>=x[2]);
-  const fin=()=>{rolling=false;$("dn").dataset.n=d;FX.sfx(ok?"ok":"no");if(d===20)FX.ach("nat20");if(d===1)FX.ach("nat1");
+  const fin=()=>{rolling=false;$("dn").dataset.n=d;FX.sfx(d===20?"nat20":d===1?"nat1":ok?"ok":"no");if(d===20)FX.ach("nat20");if(d===1)FX.ach("nat1");
     $("math").innerHTML=`<span class="k">${esc(x[0])}${adv?` · rolled ${a} and ${b}, kept ${d}`:""}</span><span class="big ${ok?"ok":"no"}">${d} ${sgn(r.bonus)} = ${tot} vs DC ${x[2]}</span><span class="${ok?"ok":"no"} px" style="font-size:17px;font-weight:700">${d===20?"Natural 20. Critical success!":d===1?"Natural 1. Critical failure.":ok?"Success.":"Failure."}</span>`;
     $("tell").textContent=ok?x[3]:x[4];
     logA.unshift(`${x[0]}: ${tot} vs DC ${x[2]}, ${ok?"success":"failure"}`);$("log").innerHTML=logA.slice(0,4).map(l=>`<li>&#9656; ${esc(l)}</li>`).join("")};
@@ -214,11 +214,11 @@ const achCount=()=>{$("achbtn").textContent=`Achievements ${Object.keys(FX.got()
 $("snd").onclick=()=>{const v=!FX.sound();FX.setSound(v);$("snd").setAttribute("aria-pressed",String(v));$("snd").textContent=v?"Sound: on":"Sound: off";if(v){FX.ach("bard");FX.sfx("ok")}};
 $("scan").onclick=()=>{const off=document.body.classList.toggle("noscan");$("scan").setAttribute("aria-pressed",String(!off));$("scan").textContent=off?"Scanlines: off":"Scanlines: on";if(!off){const c=$("crt");c.classList.remove("boot");void c.offsetWidth;c.classList.add("boot");setTimeout(()=>c.classList.remove("boot"),700)}};
 const achov=$("achov");
-$("achbtn").onclick=()=>{const g=FX.got();$("achl").innerHTML=FX.A.map(a=>`<div class="achi${g[a[0]]?"":" off"}">${pxsvg(SPR.trophy,5)}<div><b class="px">${esc(a[1])}</b><br>${esc(a[2])}${g[a[0]]?"":" <span class=\"k\">(locked)</span>"}</div></div>`).join("");achov.classList.add("on");$("achclose").focus()};
-$("achclose").onclick=()=>{achov.classList.remove("on");$("achbtn").focus()};
+$("achbtn").onclick=()=>{FX.sfx("open");const g=FX.got();$("achl").innerHTML=FX.A.map(a=>`<div class="achi${g[a[0]]?"":" off"}">${pxsvg(SPR.trophy,5)}<div><b class="px">${esc(a[1])}</b><br>${esc(a[2])}${g[a[0]]?"":" <span class=\"k\">(locked)</span>"}</div></div>`).join("");achov.classList.add("on");$("achclose").focus()};
+$("achclose").onclick=()=>{FX.sfx("close");achov.classList.remove("on");$("achbtn").focus()};
 achov.addEventListener("click",e=>{if(e.target===achov)$("achclose").click()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&achov.classList.contains("on"))$("achclose").click()});
-document.addEventListener("click",e=>{if(e.target.closest("button"))FX.sfx("click")});
+document.addEventListener("click",e=>{if(e.target.closest("button,a,.loc,[role=button]"))FX.sfx("click",{soft:true})});
 const footObs=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))FX.ach("scholar")});footObs.observe(document.querySelector("footer"));
 let wasNight=FX.night();
 const tick=()=>{const n=FX.night();$("clock").textContent=`Singapore time ${FX.sgTime()} · ${n?"night: the keeps have lit their lamps":"day"}`;if(n!==wasNight){wasNight=n;draw()}};tick();setInterval(tick,60000);
@@ -250,6 +250,6 @@ $("ccnadrop").textContent=CCNA.passed?"Claimed! Joel is CCNA certified.":CCNA.da
 
 /* ===== spellbook: sideways scroller with buttons and arrow keys ===== */
 {const sb=$("sb"),step=d=>{const c=sb.querySelector(".sp");const w=c?c.getBoundingClientRect().width+16:300;sb.scrollBy({left:d*w*Math.max(1,Math.floor(sb.clientWidth/w)),behavior:reduce?"auto":"smooth"})};
-$("sbprev").onclick=()=>step(-1);$("sbnext").onclick=()=>step(1);
+$("sbprev").onclick=()=>{FX.sfx("move");step(-1)};$("sbnext").onclick=()=>{FX.sfx("move");step(1)};
 sb.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){e.preventDefault();step(1)}if(e.key==="ArrowLeft"){e.preventDefault();step(-1)}});
 $("sbf").addEventListener("click",()=>{sb.scrollLeft=0});}

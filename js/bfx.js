@@ -121,7 +121,13 @@ const SCHOOLFX={Divination:"guidance",Transmutation:"stone",Necromancy:"revive",
 function loop(now){cx.clearRect(0,0,GW,GH);
   for(let i=live.length-1;i>=0;i--){const e=live[i],t=Math.min(1,(now-e.t0)/e.ms);e.L.forEach(f=>f(t));if(t>=1){live.splice(i,1);e.res()}}
   raf=live.length?requestAnimationFrame(loop):0;if(!live.length)cx.clearRect(0,0,GW,GH)}
+/* the sound that goes with each effect (sound plays even when motion is reduced) */
+const SND={swing:"swing",guidance:"holy",subnet:"cast",link:"zap",serpent:"cast",policy:"ice",detect:"zap",augury:"holy",spf:"zap",revive:"heal",glyph:"fire",guardians:"ice",balance:"cast",stone:"roar",weave:"dark",hallow:"holy",crates:"hit",
+  turn:"holy",coffee:"heal",snapshot:"heal",block:"block",fizzle:"miss",faint:"faint",
+  "net-basics0":"zap","net-basics1":"dark",linux0:"roar",linux1:"buzz",python0:"zap",python1:"swing",windows0:"zap",windows1:"ice",os0:"block",os1:"zap",cisco0:"fire",cisco1:"fire",
+  troubleshooting0:"dark",troubleshooting1:"swing",compliance0:"no",compliance1:"roar",enterprise0:"buzz",enterprise1:"buzz",automation0:"dark",automation1:"block",cloud0:"splash",cloud1:"zap"};
 function play(name,extra){
+  if(typeof FX!=="undefined"&&SND[name])FX.sfx(SND[name]);
   if(reduceM||!init())return Promise.resolve();
   const J=at("psprite"),E=at("esprite"),r=S(J,E)[name];if(!r)return Promise.resolve();
   if(r.shake){field.classList.remove("shake");void field.offsetWidth;field.classList.add("shake");setTimeout(()=>field.classList.remove("shake"),400)}

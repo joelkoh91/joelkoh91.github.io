@@ -9,7 +9,7 @@ const reduceM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* ---------- tabs ---------- */
 const TABS=[["battle","Boss battle"],["subnet","Subnet Sigils"],["fw","Firewall Keep"]];let tab="battle";
 function showTab(t){if(t!==tab){if(typeof stopGames==="function")stopGames()}tab=t;$("artabs").innerHTML=TABS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join("");TABS.forEach(([k])=>{$("ar-"+k).hidden=k!==tab})}
-$("artabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)showTab(b.dataset.t)});
+$("artabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){FX.sfx("tab");showTab(b.dataset.t)}});
 showTab("battle");
 
 /* ---------- boss battle: a classic handheld-RPG battle screen ---------- */
@@ -74,7 +74,7 @@ function paintMenu(){
   if(menu.kind==="sub"){const it=menu.items[cur];$("minfo").innerHTML=it?`<b>${esc(it[4]||it[0])}</b>${esc(it[1])}`:""}
   const on=menuEl.querySelector(".on");if(on&&on.scrollIntoView&&menuEl.scrollHeight>menuEl.clientHeight)on.scrollIntoView({block:"nearest"});
 }
-function choose(k){if(busy||!menu)return;if(k==="back"){if(menu.kind==="sub")mainMenu();return}const it=menu.items[k];if(!it||it[3])return;FX.sfx("click");it[2]()}
+function choose(k){if(busy||!menu)return;if(k==="back"){if(menu.kind==="sub"){FX.sfx("close");mainMenu()}return}const it=menu.items[k];if(!it||it[3])return;FX.sfx("click");it[2]()}
 menuEl.addEventListener("click",e=>{const b=e.target.closest("button[data-k]");if(!b)return;const k=b.dataset.k==="back"?"back":+b.dataset.k;if(k!=="back"){cur=k;paintMenu()}choose(k)});
 menuEl.addEventListener("mouseover",e=>{const b=e.target.closest("button[data-k]");if(b&&b.dataset.k!=="back"&&!b.disabled&&+b.dataset.k!==cur){cur=+b.dataset.k;paintMenu()}});
 scr.addEventListener("click",e=>{if(!e.target.closest("button")&&skip)skip()});
@@ -82,7 +82,7 @@ scr.addEventListener("keydown",e=>{
   if(busy){if(["Enter"," ","z","Z"].includes(e.key)&&skip){e.preventDefault();skip()}return}
   if(!menu)return;const n=menu.items.length,cols=menu.kind==="main"?2:1;
   const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];
-  if(mv){e.preventDefault();let c=cur;for(let t=0;t<n;t++){c=(c+mv+n)%n;if(!menu.items[c][3])break}cur=c;FX.sfx("click");paintMenu();return}
+  if(mv){e.preventDefault();let c=cur;for(let t=0;t<n;t++){c=(c+mv+n)%n;if(!menu.items[c][3])break}cur=c;FX.sfx("move");paintMenu();return}
   if(["Enter"," ","z","Z"].includes(e.key)){e.preventDefault();choose(cur);return}
   if(["Escape","x","X","Backspace"].includes(e.key)&&menu.kind==="sub"){e.preventDefault();e.stopPropagation();mainMenu()}
 });
@@ -94,7 +94,7 @@ async function startBattle(i){
   $("esprite").innerHTML=`<div class="sw">${bs?pxsvg(bs.r,6,bs.p)+(EYES[id]?pxsvg(bs.r,6,{...bs.p,...shut}).replace('class="pxi"','class="pxi eyes"'):""):pxsvg(SPR.beast,6,{M:c1,m:c2})}</div>`;
   $("esprite").dataset.idle=IDLE[id]||"bob";$("psprite").innerHTML=`<div class="sw">${pxsvg(SPR.hero,6)}${pxsvg(SPR.heroCast,6).replace('class="pxi"','class="pxi cast"')}</div>`;pose(false);blinkLoop();
   scr.classList.add("live");scr.classList.remove("over");$("esprite").classList.remove("faint");$("psprite").classList.remove("faint");drawInfo();
-  scr.focus({preventScroll:true});FX.sfx("roll");
+  scr.focus({preventScroll:true});FX.sfx("encounter");
   await anim(scr,"wipe",500);$("esprite").classList.add("enter-e");$("psprite").classList.add("enter-p");await wait(650);
   $("esprite").classList.remove("enter-e");$("psprite").classList.remove("enter-p");
   await say(`${BN()} blocks the road to ${UP(M[i].z)}!`);
@@ -109,7 +109,7 @@ async function turn(a){
     const r=d(20),tot=r+PB+MOD("STR"),hit=r===20||(r!==1&&tot>=B.ac);
     await say(`${UP("Joel")} swings the MORNINGSTAR!`,350);
     const lg=anim($("psprite"),"lunge-p",350);
-    if(hit){await Promise.all([lg,fx("swing")]);if(r===20)await say("A critical hit!");await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
+    if(hit){await Promise.all([lg,fx("swing")]);if(r===20){FX.sfx("crit");await say("A critical hit!")}await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
   }else if(a.kind==="cd"){
     B.cd--;await say(`${UP("Joel")} raises the holy symbol: TURN UNDEAD!`,350);pose(true);await fx("turn");pose(false);
     const save=d(20)+2,dc=8+PB+MOD("WIS");
@@ -143,14 +143,14 @@ async function bossTurn(){
 async function win(){
   B.over=true;beaten.add(B.i);await Promise.all([anim($("esprite"),"faint",650),fx("faint")]);$("esprite").classList.add("faint");
   await say(`${BN()} was defeated!`);await say(`${UP(M[B.i].z)} is safe. ${UP("Joel")} gained ${50+B.i*25} XP!`);
-  FX.sfx("ok");FX.ach("slayer");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
+  FX.sfx("victory");FX.ach("slayer");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
 }
 async function lose(){
-  B.over=true;$("psprite").classList.add("faint");await say(`${UP("Joel")} falls to one knee!`);FX.sfx("no");
+  B.over=true;$("psprite").classList.add("faint");FX.sfx("defeat");await say(`${UP("Joel")} falls to one knee!`);
   await say("A good cleric keeps backups. Take a long rest and try again.");endMenu();
 }
 function endMenu(){busy=false;scr.classList.add("over");showMenu("main",[["REMATCH","Fight this boss again",()=>startBattle(B.i)],["NEW FOE","Choose another boss",run]],"The battle is over.")}
-async function run(){if(B&&!B.over){busy=true;await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;idle()}
+async function run(){if(B&&!B.over){busy=true;FX.sfx("flee");await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;idle()}
 function idle(){BFX.end();clearTimeout(blinkT);scr.classList.remove("live","cmd","sub","over");menuEl.hidden=true;menuEl.innerHTML="";$("esprite").innerHTML="";$("psprite").innerHTML="";
   msgEl.innerHTML='<p>Choose a foe from the list. You fight with the spells Joel has actually learned; each one names its real skill in the battle log.</p>';renderList();
   $("ename").textContent="???";$("elv").textContent="";hpBar("ehp",1,1);$("plv").textContent="Lv"+LV;hpBar("php",1,1);$("phpn").textContent=`${HP}/${HP}`}
@@ -182,8 +182,8 @@ function sgRender(){
 }
 function sgNext(){SG.q=pick();SG.lock=false;sgRender()}
 function sgEnd(){clearInterval(SG.timer);SG.on=false;SG.lock=true;const b=best();if(SG.score>b){try{localStorage.setItem("ql-subnet",String(SG.score))}catch{}}
-  $("sgfb").textContent=`Time! You scored ${SG.score}.${SG.score>b?" A new best.":""}`;if(SG.score>=10)FX.ach("subnet");FX.sfx("ach");$("sgstart").textContent="Play again";sgRender()}
-$("sgstart").onclick=()=>{clearInterval(SG.timer);SG={on:true,score:0,t:60,q:null,lock:false,timer:0};$("sgfb").textContent="";sgNext();
+  $("sgfb").textContent=`Time! You scored ${SG.score}.${SG.score>b?" A new best.":""}`;if(SG.score>=10)FX.ach("subnet");FX.sfx("over");$("sgstart").textContent="Play again";sgRender()}
+$("sgstart").onclick=()=>{FX.sfx("start");clearInterval(SG.timer);SG={on:true,score:0,t:60,q:null,lock:false,timer:0};$("sgfb").textContent="";sgNext();
   SG.timer=setInterval(()=>{SG.t--;if(SG.t<=0){SG.t=0;sgEnd()}else $("sgstat").textContent=`Time ${SG.t}s · Score ${SG.score} · Best ${best()}`},1000)};
 $("sgopts").addEventListener("click",e=>{const b=e.target.closest("button[data-o]");if(!b||!SG.on||SG.lock)return;SG.lock=true;
   const ok=b.dataset.o===SG.q.ans;if(ok){SG.score++;FX.sfx("ok")}else FX.sfx("no");
@@ -216,9 +216,9 @@ function fwDecide(allow,timeout){if(!FW.on||!FW.cur)return;cancelAnimationFrame(
   $("fwfb").textContent=`${timeout?"It reached the gate unchecked, so it passed. ":""}${right?"Correct":"Wrong"}: ${FW.cur.why}`;
   FW.cur=null;$("pkt").hidden=true;fwStat();if(FW.hp<=0)return fwEnd();
   FW.to=setTimeout(()=>{if(!FW.on)return;fwSpawn();FW.raf=requestAnimationFrame(fwFrame)},right?1200:2400)}
-function fwEnd(){FW.on=false;$("pkt").hidden=true;const b=fwBest();if(FW.score>b){try{localStorage.setItem("ql-fw",String(FW.score))}catch{}}
+function fwEnd(){FX.sfx("over");FW.on=false;$("pkt").hidden=true;const b=fwBest();if(FW.score>b){try{localStorage.setItem("ql-fw",String(FW.score))}catch{}}
   $("fwfb").textContent+=` The gate falls. You held it for ${FW.score} packets.`;if(FW.score>=15)FX.ach("warden");$("fwstart").textContent="Defend again";fwStat();["fwallow","fwdeny"].forEach(i=>$(i).disabled=true)}
-$("fwstart").onclick=()=>{cancelAnimationFrame(FW.raf);clearTimeout(FW.to);FW={on:true,hp:3,score:0};$("fwfb").textContent="";["fwallow","fwdeny"].forEach(i=>$(i).disabled=false);fwStat();fwSpawn();FW.raf=requestAnimationFrame(fwFrame)};
+$("fwstart").onclick=()=>{FX.sfx("start");cancelAnimationFrame(FW.raf);clearTimeout(FW.to);FW={on:true,hp:3,score:0};$("fwfb").textContent="";["fwallow","fwdeny"].forEach(i=>$(i).disabled=false);fwStat();fwSpawn();FW.raf=requestAnimationFrame(fwFrame)};
 $("fwallow").onclick=()=>fwDecide(true,false);$("fwdeny").onclick=()=>fwDecide(false,false);
 document.addEventListener("keydown",e=>{if(!FW.on||tab!=="fw"||/INPUT|TEXTAREA/.test(e.target.tagName||""))return;if(e.key==="a"||e.key==="A"){e.preventDefault();fwDecide(true,false)}if(e.key==="d"||e.key==="D"){e.preventDefault();fwDecide(false,false)}});
 fwStat();

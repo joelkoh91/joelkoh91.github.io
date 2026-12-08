@@ -56,7 +56,7 @@ const CMDS={
   echo:a=>line(a.join(" ")),
   clear:()=>{out.textContent=""},
   visitors:()=>line(window.QL_VISITS?`Travellers who have passed through the gate: ${window.QL_VISITS.toLocaleString("en-GB")}`:"visitors: the guild's tally keeper is not on duty here."),
-  ssh:a=>{const h=(a[a.length-1]||"").replace(/^.*@/,"").toUpperCase();if(!IOS.hosts.includes(h))return line("ssh: try ssh R1 or ssh SW1 (type lab for the map)");lines(IOS.connect(h));sync()},
+  ssh:a=>{const h=(a[a.length-1]||"").replace(/^.*@/,"").toUpperCase();if(!IOS.hosts.includes(h))return line("ssh: try ssh R1 or ssh SW1 (type lab for the map)");FX.sfx("open");lines(IOS.connect(h));sync()},
   telnet:a=>CMDS.ssh(a),console:a=>CMDS.ssh(a),connect:a=>CMDS.ssh(a),
   lab:a=>{if((a[0]||"").toLowerCase()==="reset"){IOS.reset();return line("Lab reset: R1 and SW1 are back to factory defaults.")}lines(LAB)},
   jeremy:()=>{lines([...IOS.jeremy,"Try: day <n>, anki, megalab, boson"]);FX.ach("jitl")},
@@ -73,13 +73,13 @@ function run(raw){
     const masked=IOS.masked(),pr=IOS.prompt();
     if(!masked&&/\?$/.test(raw)){const body=raw.slice(0,-1);line(pr+raw,"cmd");lines(IOS.help(body));sync();return body}
     line(masked?pr:pr+raw,"cmd");if(!masked&&raw.trim()){hist.push(raw.trim());hi=hist.length}
-    IOS.run(raw).forEach(x=>line(x));if(!IOS.active())line("");sync();return ""}
+    const res=IOS.run(raw);res.forEach(x=>line(x));FX.sfx(res.some(x=>/^% /.test(x))?"err":res.some(x=>/^(!!!!!|\.!!!!)$/.test(x))?"ok":"type");if(!IOS.active()){line("");FX.sfx("close")}sync();return ""}
   const t=raw.trim();if(!t)return "";hist.push(t);hi=hist.length;line(SHELL+" "+t,"cmd");
   const [c,...a]=t.split(/\s+/);const f=CMDS[c.toLowerCase()];
-  if(f)f(a);else if(/^(en|enable|conf|configure|sh|show|int|interface|router)$/i.test(c))line(`${c}: that is an IOS command. Type ssh R1 first.`,"err");else line(`${c}: command not found. Type help.`,"err");
+  FX.sfx(f?"type":"err");if(f)f(a);else if(/^(en|enable|conf|configure|sh|show|int|interface|router)$/i.test(c))line(`${c}: that is an IOS command. Type ssh R1 first.`,"err");else line(`${c}: command not found. Type help.`,"err");
   return ""}
-function open(){term.classList.add("on");FX.ach("hacker");if(!out.childElementCount)lines(["QuestOS 7.0 (tty1)","Welcome, traveller. Type help to see what you can do.","New: a Cisco router and switch lab. Type lab, then ssh R1.",""]);setTimeout(()=>inp.focus(),0)}
-function close(){term.classList.remove("on");if(location.hash==="#terminal")history.replaceState(null,"",location.pathname+location.search)}
+function open(){if(!term.classList.contains("on"))FX.sfx("open");term.classList.add("on");FX.ach("hacker");if(!out.childElementCount)lines(["QuestOS 7.0 (tty1)","Welcome, traveller. Type help to see what you can do.","New: a Cisco router and switch lab. Type lab, then ssh R1.",""]);setTimeout(()=>inp.focus(),0)}
+function close(){if(term.classList.contains("on"))FX.sfx("close");term.classList.remove("on");if(location.hash==="#terminal")history.replaceState(null,"",location.pathname+location.search)}
 $("tform").addEventListener("submit",e=>{e.preventDefault();inp.value=run(inp.value)});
 inp.addEventListener("keydown",e=>{
   if(e.key==="ArrowUp"){e.preventDefault();if(hi>0){hi--;inp.value=hist[hi]}}
