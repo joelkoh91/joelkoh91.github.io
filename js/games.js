@@ -8,7 +8,7 @@ const reduceM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* ---------- tabs ---------- */
 const TABS=[["battle","Boss battle"],["subnet","Subnet Sigils"],["fw","Firewall Keep"]];let tab="battle";
-function showTab(t){if(t!==tab){if(typeof stopGames==="function")stopGames()}tab=t;$("artabs").innerHTML=TABS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join("");TABS.forEach(([k])=>{$("ar-"+k).hidden=k!==tab})}
+function showTab(t){if(t!==tab){if(typeof stopGames==="function")stopGames();let sc="map";try{if(t==="battle"&&B&&!B.over)sc="battle"}catch{}MUSIC.scene(sc)}tab=t;$("artabs").innerHTML=TABS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${k===tab}">${n}</button>`).join("");TABS.forEach(([k])=>{$("ar-"+k).hidden=k!==tab})}
 $("artabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){FX.sfx("tab");showTab(b.dataset.t)}});
 showTab("battle");
 
@@ -94,7 +94,7 @@ async function startBattle(i){
   $("esprite").innerHTML=`<div class="sw">${bs?pxsvg(bs.r,6,bs.p)+(EYES[id]?pxsvg(bs.r,6,{...bs.p,...shut}).replace('class="pxi"','class="pxi eyes"'):""):pxsvg(SPR.beast,6,{M:c1,m:c2})}</div>`;
   $("esprite").dataset.idle=IDLE[id]||"bob";$("psprite").innerHTML=`<div class="sw">${pxsvg(SPR.hero,6)}${pxsvg(SPR.heroCast,6).replace('class="pxi"','class="pxi cast"')}</div>`;pose(false);blinkLoop();
   scr.classList.add("live");scr.classList.remove("over");$("esprite").classList.remove("faint");$("psprite").classList.remove("faint");drawInfo();
-  scr.focus({preventScroll:true});FX.sfx("encounter");
+  scr.focus({preventScroll:true});FX.sfx("encounter");MUSIC.scene("battle");
   await anim(scr,"wipe",500);$("esprite").classList.add("enter-e");$("psprite").classList.add("enter-p");await wait(650);
   $("esprite").classList.remove("enter-e");$("psprite").classList.remove("enter-p");
   await say(`${BN()} blocks the road to ${UP(M[i].z)}!`);
@@ -102,14 +102,17 @@ async function startBattle(i){
   busy=false;mainMenu();
 }
 async function hurtBoss(dmg){B.bhp=Math.max(0,B.bhp-dmg);FX.sfx("hit");BFX.num("esprite",dmg,"#fff");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.bmax);await wait(450)}
-async function hurtJoel(dmg){B.php=Math.max(0,B.php-dmg);FX.sfx("hit");BFX.num("psprite",dmg,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(450)}
+async function hurtJoel(dmg){if(dmg>0)B.hurt=true;B.php=Math.max(0,B.php-dmg);FX.sfx("hit");BFX.num("psprite",dmg,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(450)}
+/* Spell Weaver: schools cast in battle are remembered in this browser */
+function weave(sch){let w={};try{w=JSON.parse(localStorage.getItem("ql-weave")||"{}")||{}}catch{w={}}w[sch]=1;try{localStorage.setItem("ql-weave",JSON.stringify(w))}catch{}
+  if(known().every(s=>w[s[2]]))FX.ach("weaver")}
 async function turn(a){
   if(busy||!B||B.over)return;busy=true;let bossSkips=false;menuEl.hidden=true;scr.classList.remove("cmd","sub");menu=null;
   if(a.kind==="weapon"){
     const r=d(20),tot=r+PB+MOD("STR"),hit=r===20||(r!==1&&tot>=B.ac);
     await say(`${UP("Joel")} swings the MORNINGSTAR!`,350);
     const lg=anim($("psprite"),"lunge-p",350);
-    if(hit){await Promise.all([lg,fx("swing")]);if(r===20){FX.sfx("crit");await say("A critical hit!")}await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
+    if(hit){await Promise.all([lg,fx("swing")]);if(r===20){FX.sfx("crit");FX.ach("crit");await say("A critical hit!")}await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
   }else if(a.kind==="cd"){
     B.cd--;await say(`${UP("Joel")} raises the holy symbol: TURN UNDEAD!`,350);pose(true);await fx("turn");pose(false);
     const save=d(20)+2,dc=8+PB+MOD("WIS");
@@ -120,7 +123,7 @@ async function turn(a){
     await say(`${UP("Joel")} casts ${UP(s[0].split(":")[0])}!`,350);
     const r=d(20),tot=r+atkBonus(),hit=r===20||(r!==1&&tot>=B.ac);
     pose(true);await anim($("psprite"),"lunge-p",350);await fx(hit?BFX.spell(s):"fizzle");pose(false);
-    if(hit){let dmg=dice((L===0?2:L+1)*(r===20?2:1),8);if(r===20)await say("A critical hit!");
+    weave(s[2]);if(hit){let dmg=dice((L===0?2:L+1)*(r===20?2:1),8);if(r===20){FX.sfx("crit");FX.ach("crit");await say("A critical hit!")}
       if(s[9]===B.i){dmg*=2;await say("The right tool for the job! Double damage!")}
       await hurtBoss(dmg)}else await say(`${tot} against AC ${B.ac}. The spell fizzled!`);
     logLine(`Real skill: ${s[8]}.`,"real");
@@ -143,14 +146,14 @@ async function bossTurn(){
 async function win(){
   B.over=true;beaten.add(B.i);await Promise.all([anim($("esprite"),"faint",650),fx("faint")]);$("esprite").classList.add("faint");
   await say(`${BN()} was defeated!`);await say(`${UP(M[B.i].z)} is safe. ${UP("Joel")} gained ${50+B.i*25} XP!`);
-  FX.sfx("victory");FX.ach("slayer");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
+  FX.sfx("victory");setTimeout(()=>{if(!B||B.over)MUSIC.scene("map")},2200);FX.ach("slayer");if(!B.hurt)FX.ach("flawless");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
 }
 async function lose(){
-  B.over=true;$("psprite").classList.add("faint");FX.sfx("defeat");await say(`${UP("Joel")} falls to one knee!`);
+  B.over=true;$("psprite").classList.add("faint");FX.sfx("defeat");setTimeout(()=>{if(!B||B.over)MUSIC.scene("map")},1800);await say(`${UP("Joel")} falls to one knee!`);
   await say("A good cleric keeps backups. Take a long rest and try again.");endMenu();
 }
 function endMenu(){busy=false;scr.classList.add("over");showMenu("main",[["REMATCH","Fight this boss again",()=>startBattle(B.i)],["NEW FOE","Choose another boss",run]],"The battle is over.")}
-async function run(){if(B&&!B.over){busy=true;FX.sfx("flee");await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;idle()}
+async function run(){if(B&&!B.over){busy=true;FX.sfx("flee");await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;MUSIC.scene("map");idle()}
 function idle(){BFX.end();clearTimeout(blinkT);scr.classList.remove("live","cmd","sub","over");menuEl.hidden=true;menuEl.innerHTML="";$("esprite").innerHTML="";$("psprite").innerHTML="";
   msgEl.innerHTML='<p>Choose a foe from the list. You fight with the spells Joel has actually learned; each one names its real skill in the battle log.</p>';renderList();
   $("ename").textContent="???";$("elv").textContent="";hpBar("ehp",1,1);$("plv").textContent="Lv"+LV;hpBar("php",1,1);$("phpn").textContent=`${HP}/${HP}`}

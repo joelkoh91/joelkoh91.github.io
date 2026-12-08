@@ -1,21 +1,37 @@
 /* Effects: achievements (kept in the visitor's own browser), optional 8-bit sound, Singapore day and night */
 const FX=(()=>{
+  /* [id, name, how to earn it, group]; old ids that are no longer listed are simply ignored */
   const A=[
-    ["explorer","Cartographer","Visit every keep on the map"],
-    ["nat20","Natural 20","Roll a natural 20 on a skill check"],
-    ["nat1","It Happens","Roll a natural 1 on a skill check"],
-    ["slayer","Boss Slayer","Defeat a boss in the training grounds"],
-    ["archmage","Champion of the Realm","Defeat every boss you can reach"],
-    ["subnet","Sigil Sage","Score 10 or more in Subnet Sigils"],
-    ["warden","Warden of the Keep","Score 15 or more in Firewall Keep"],
-    ["hacker","Shell Access","Open the terminal"],
-    ["sudo","Nice Try","Try sudo in the terminal"],
-    ["konami","Cheat Code","Enter the old code"],
-    ["bard","Bard","Turn on the sound"],
-    ["scholar","Scholar","Read the chronicle to the very end"],
-    ["ospf","Full Adjacency","Bring OSPF up on R1 and ping 172.16.1.1"],
-    ["vlan","VLAN Warden","Put Fa0/2 on SW1 into VLAN 10 named USERS"],
-    ["jitl","Day 0 Lab","Find a nod to Jeremy's IT Lab"]
+    ["explorer","Cartographer","Visit every keep on the map","Realm"],
+    ["pilgrim","Long Road","Walk from the first keep to the last in one go","Realm"],
+    ["reader","Lorekeeper","Open one of the lab write-ups","Realm"],
+    ["bookworm","Bookworm","Page through the whole spellbook","Realm"],
+    ["scholar","Scholar","Read the chronicle to the very end","Realm"],
+    ["owl","Night Owl","Visit while the keeps have lit their lamps (night in Singapore)","Realm"],
+    ["nat20","Natural 20","Roll a natural 20 on a skill check","Dice"],
+    ["nat1","It Happens","Roll a natural 1 on a skill check","Dice"],
+    ["slayer","Boss Slayer","Defeat a boss in the training grounds","Battle"],
+    ["archmage","Champion of the Realm","Defeat every boss you can reach","Battle"],
+    ["crit","Critical Hit","Land a critical hit on a boss","Battle"],
+    ["flawless","Flawless Victory","Defeat a boss without losing any HP","Battle"],
+    ["weaver","Spell Weaver","Cast a spell from every school Joel knows, across your battles","Battle"],
+    ["subnet","Sigil Sage","Score 10 or more in Subnet Sigils","Games"],
+    ["warden","Warden of the Keep","Score 15 or more in Firewall Keep","Games"],
+    ["hacker","Shell Access","Open the terminal","Terminal and Cisco lab"],
+    ["ospf","Full Adjacency","Bring OSPF up on R1 and ping 172.16.1.1","Terminal and Cisco lab"],
+    ["vlan","VLAN Warden","Put Fa0/2 on SW1 into VLAN 10 named USERS","Terminal and Cisco lab"],
+    ["dhcp","Lease Granted","Hand PC2 an address from R1's DHCP pool and ping it","Terminal and Cisco lab"],
+    ["stick","Router on a Stick","Route a VLAN through an R1 sub-interface and ping PC1","Terminal and Cisco lab"],
+    ["ssh","Secure Shell","SSH from R1 into SW1 with a local user","Terminal and Cisco lab"],
+    ["nat","Translator","Ping R2's LAN through PAT on R1","Terminal and Cisco lab"],
+    ["acl","Gatekeeper","Block a ping with an access list","Terminal and Cisco lab"],
+    ["portsec","Port Warden","Catch the rogue laptop with port security","Terminal and Cisco lab"],
+    ["eigrp","Distance Matters","Bring up an EIGRP neighbour with R2","Terminal and Cisco lab"],
+    ["ipv6","Next Generation","Ping R2's IPv6 LAN from R1","Terminal and Cisco lab"],
+    ["save","Write Memory","Save a device's configuration","Terminal and Cisco lab"],
+    ["sudo","Nice Try","Try sudo in the terminal","Secrets"],
+    ["konami","Cheat Code","Enter the old code","Secrets"],
+    ["bard","Bard","Turn on the sound or the music","Secrets"]
   ];
   let got={};
   try{got=JSON.parse(localStorage.getItem("ql-ach")||"{}")||{}}catch{got={}}
@@ -40,8 +56,8 @@ const FX=(()=>{
       const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;g.gain.value=opt.vol??1;if(opt.rate)src.playbackRate.value=opt.rate;src.connect(g).connect(master);src.start();
     }catch{}
   };
-  const ach=id=>{if(got[id])return;const a=A.find(x=>x[0]===id);if(!a)return;got[id]=Date.now();save();sfx("ach");listeners.forEach(f=>f(a))};
+  const ach=id=>{if(got[id])return;const a=A.find(x=>x[0]===id);if(!a)return;got[id]=Date.now();save();if(!(on&&typeof MUSIC!=="undefined"&&MUSIC.fanfare()))sfx("ach");listeners.forEach(f=>f(a))};
   const fmt=o=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Singapore",hour12:false,...o}).format(new Date());
   const night=()=>{const h=parseInt(fmt({hour:"2-digit"}),10)%24;return h<7||h>=19};
-  return{A,got:()=>got,ach,sfx,setSound:v=>{on=v;if(v){try{load()}catch{}}},sound:()=>on,onAch:f=>listeners.push(f),night,sgTime:()=>fmt({hour:"2-digit",minute:"2-digit"})};
+  return{A,audio:()=>{audio();return{ctx,master}},got:()=>got,count:()=>A.filter(a=>got[a[0]]).length,ach,sfx,setSound:v=>{on=v;if(v){try{load()}catch{}}},sound:()=>on,onAch:f=>listeners.push(f),night,sgTime:()=>fmt({hour:"2-digit",minute:"2-digit"})};
 })();
