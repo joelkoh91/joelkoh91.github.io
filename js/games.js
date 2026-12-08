@@ -70,8 +70,8 @@ function showMenu(kind,items,prompt){
 }
 function paintMenu(){
   menuEl.className="menu "+menu.kind;
-  menuEl.innerHTML=menu.items.map((x,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${k===cur?"on":""}" ${x[3]?"disabled":""}>${esc(x[0])}</button>`).join("")+(menu.kind==="sub"?`<button type="button" role="menuitem" data-k="back" class="back">Back</button>`:"");
-  if(menu.kind==="sub"){const it=menu.items[cur];$("minfo").textContent=it?it[1]:""}
+  menuEl.innerHTML=menu.items.map((x,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${k===cur?"on":""}" title="${esc(x[4]||x[0])}" ${x[3]?"disabled":""}>${esc(x[0])}</button>`).join("")+(menu.kind==="sub"?`<button type="button" role="menuitem" data-k="back" class="back">Back</button>`:"");
+  if(menu.kind==="sub"){const it=menu.items[cur];$("minfo").innerHTML=it?`<b>${esc(it[4]||it[0])}</b>${esc(it[1])}`:""}
   const on=menuEl.querySelector(".on");if(on&&on.scrollIntoView&&menuEl.scrollHeight>menuEl.clientHeight)on.scrollIntoView({block:"nearest"});
 }
 function choose(k){if(busy||!menu)return;if(k==="back"){if(menu.kind==="sub")mainMenu();return}const it=menu.items[k];if(!it||it[3])return;FX.sfx("click");it[2]()}
@@ -80,7 +80,7 @@ menuEl.addEventListener("mouseover",e=>{const b=e.target.closest("button[data-k]
 scr.addEventListener("click",e=>{if(!e.target.closest("button")&&skip)skip()});
 scr.addEventListener("keydown",e=>{
   if(busy){if(["Enter"," ","z","Z"].includes(e.key)&&skip){e.preventDefault();skip()}return}
-  if(!menu)return;const n=menu.items.length,cols=menu.kind==="main"?2:2;
+  if(!menu)return;const n=menu.items.length,cols=menu.kind==="main"?2:1;
   const mv={ArrowRight:1,ArrowLeft:-1,ArrowDown:cols,ArrowUp:-cols}[e.key];
   if(mv){e.preventDefault();let c=cur;for(let t=0;t<n;t++){c=(c+mv+n)%n;if(!menu.items[c][3])break}cur=c;FX.sfx("click");paintMenu();return}
   if(["Enter"," ","z","Z"].includes(e.key)){e.preventDefault();choose(cur);return}

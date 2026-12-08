@@ -120,14 +120,14 @@ $("abil").innerHTML=AB.map(([k,n])=>`<button type="button" data-k="${k}" aria-pr
 $("abil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k,a=AB.find(x=>x[0]===k);
   $("abil").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
   $("prov").innerHTML=`<b class="px">${a[1]}</b> stands for ${a[2].toLowerCase()}. Base 10${SRC[k].map(s=>`, ${esc(s[0])} ${sgn(s[1])}`).join("")}.${PEND[k]?` ${sgn(PEND[k])} more when the current quest is done.`:""}`});
-$("saves").innerHTML=AB.map(([k,n])=>{const p=SAVES.includes(k);return`<div class="row"><span class="dot ${p?"p":""}"></span><span class="v">${sgn(MOD(k)+(p?PB:0))}</span>${n}</div>`}).join("");
+$("saves").innerHTML=AB.map(([k,n])=>{const p=SAVES.includes(k);return`<div class="row"><span class="dot ${p?"p":""}"></span><span class="v">${sgn(MOD(k)+(p?PB:0))}</span><span class="sn">${n}</span></div>`}).join("");
 const pp=10+skill("Troubleshooting").bonus;
 $("trio").innerHTML=`<div><span class="lbl">Armour class</span><b>20</b><span style="font-size:17px">plate and shield</span></div><div><span class="lbl">Initiative</span><b>${sgn(MOD("DEX"))}</b></div><div><span class="lbl">Speed</span><b>30 ft</b></div>`;
 $("hpbox").innerHTML=`<span class="lbl">Hit points</span><div class="row"><b class="px" style="font-size:24px">${HP}</b><span>maximum · Hit dice ${LV}d8</span></div><div class="row"><span>Death saves: 3 successes (backups tested)</span></div><div class="row"><span>Passive perception ${pp}: notices the blinking amber port</span></div>`;
 {const learned=SP.filter(x=>x[1]<9&&(x[9]===-1||x[9]>=0&&M[x[9]].st==="cleared")),can=learned.filter(x=>x[1]===0).length,dc=8+PB+MOD("WIS"),slots=SLOTS;
 $("cast").innerHTML=`<span class="lbl">Spellcasting (Wisdom)</span><div class="trio" style="margin:6px 0 8px"><div><span class="lbl">Save DC</span><b>${dc}</b></div><div><span class="lbl">Attack</span><b>${sgn(PB+MOD("WIS"))}</b></div><div><span class="lbl">Prepared</span><b>${MOD("WIS")+LV}</b></div></div>
 <div class="row">Spell slots:</div>${slots.map((n,i)=>`<div class="row"><span style="width:3em">${ORD[i+1]}</span>${"<span class=\"dot p\"></span>".repeat(n)}</div>`).join("")}<div class="row">Cantrips known: ${can} · Channel Divinity: 2 per rest</div>`;}
-$("skills").innerHTML=SK.map(s=>{const r=skill(s[0]);const cls=r.lvl===2?"e":r.lvl===1?"p":r.lvl===.5?"l":"";return`<div class="row"><span class="dot ${cls}"></span><span class="v">${sgn(r.bonus)}</span>${esc(s[0])}<span class="ab3">${s[1]}</span></div>`}).join("");
+$("skills").innerHTML=SK.map(s=>{const r=skill(s[0]);const cls=r.lvl===2?"e":r.lvl===1?"p":r.lvl===.5?"l":"";return`<div class="row"><span class="dot ${cls}"></span><span class="v">${sgn(r.bonus)}</span><span class="sn">${esc(s[0])}</span><span class="ab3">${s[1]}</span></div>`}).join("");
 
 /* ===== spellbook ===== */
 const spState=i=>i===-1?"cleared":i===-2?"current":M[i].st;
