@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ page.title }} · Joel's Quest Log</title>
+<meta name="description" content="{{ page.description }}">
+<link rel="canonical" href="https://joelkoh91.github.io{{ page.url }}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="https://joelkoh91.github.io{{ page.url }}">
+<meta property="og:image" content="https://joelkoh91.github.io/assets/og.png">
+<link rel="icon" type="image/png" href="{{ '/assets/favicon.png' | relative_url }}">
+<link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}">
+<script src="{{ '/js/sprites.js' | relative_url }}"></script>
+<style>
+.guide{max-width:980px;margin:0 auto}
+.guide .page{font-size:21px;line-height:1.35;padding:14px 22px}
+.guide .page h2{font-family:"Pixelify Sans",monospace;font-size:26px;color:var(--red);text-shadow:none;margin:34px 0 8px;padding-top:10px;border-top:3px dotted var(--brown)}
+.guide .page h3{font-size:21px;color:var(--brown);margin:22px 0 6px}
+.guide .page a{color:var(--red)}
+.guide .page code,.guide .page pre{font-family:VT323,monospace;background:#e2cf9f;padding:0 4px}
+.guide .page pre{padding:10px;overflow-x:auto;line-height:1.15}
+.guide .page pre code{padding:0;background:none}
+.guide .page table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:19px;display:block;overflow-x:auto}
+.guide .page th,.guide .page td{border:2px solid #b8955a;padding:3px 8px;text-align:left;vertical-align:top}
+.guide .page th{background:#dcc591;font-family:"Pixelify Sans",monospace;font-size:16px}
+.guide .page blockquote{margin:12px 0;padding:8px 14px;background:#e2cf9f;border-left:6px solid var(--brown)}
+.guide .page blockquote p{margin:0}
+.guide .page li{margin:2px 0}
+.recall{display:grid;gap:6px;margin:6px 0 14px}
+.recall details{background:#e2cf9f;border:2px solid #b8955a;padding:6px 10px}
+.recall summary{cursor:pointer;font-weight:600}
+.recall summary::marker{color:var(--red)}
+.recall details[open] summary{margin-bottom:4px}
+.recall details p{margin:0;color:var(--red)}
+.guide .meta{margin:0 0 20px}
+@media print{body{background:#fff}body::after{display:none}.guide .page{border:0;padding:0}.recall details{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main class="band guide">
+  <p><a href="{{ '/' | relative_url }}#halls">&#9664; Back to the Six Halls of the CCNA</a></p>
+  <h1 style="font-size:clamp(34px,6vw,56px);color:var(--gold2);margin:0 0 6px">{{ page.title }}</h1>
+  <p class="k meta">Free study notes by Joel Koh{% if page.updated %} · Last updated {{ page.updated | date: "%-d %b %Y" }}{% endif %}</p>
+  <article class="page">{{ content }}</article>
+</main>
+<footer>Set down by Joel Koh · <a href="{{ '/' | relative_url }}">Return to the chronicle</a></footer>
+</body>
+</html>
