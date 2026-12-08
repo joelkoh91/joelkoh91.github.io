@@ -17,7 +17,7 @@ const LAB=["Cisco lab (simulated in your browser)","",
 "Challenge 2 (ssh SW1): create VLAN 10 named USERS and put Fa0/2 in it as an access port.",
 "","Tip: IOS accepts abbreviations (sh ip int br), ? lists options, Tab completes.","Save with copy run start (or wr). lab reset wipes both devices."];
 const CMDS={
-  help:()=>lines(["Commands:","  whoami            who is this adventurer","  neofetch          the character at a glance","  ls [dir]          list quests, spells, skills or files","  cat <file>        read cv.txt, skills.txt, contact.txt","  quests            every module and its status","  quest <n>         show quest n on the map","  spells            spells learned so far","  cast <spell>      read a spell's description","  roll [dc]         roll a d20 with Joel's Wisdom","  open <section>    jump to "+SECTIONS.join(", "),"  achievements      badges you have unlocked","  ping joel         get in touch","  ssh R1 | ssh SW1  console into the Cisco lab (router or switch)","  lab               the lab topology and a challenge (lab reset to start over)","  date, uname -a, history, echo, clear, exit"]),
+  help:()=>lines(["Commands:","  whoami            who is this adventurer","  neofetch          the character at a glance","  ls [dir]          list quests, spells, skills or files","  cat <file>        read cv.txt, skills.txt, contact.txt","  quests            every module and its status","  quest <n>         show quest n on the map","  spells            spells learned so far","  cast <spell>      read a spell's description","  roll [dc]         roll a d20 with Joel's Wisdom","  open <section>    jump to "+SECTIONS.join(", "),"  achievements      badges you have unlocked","  ping joel         get in touch","  ssh R1 | ssh SW1  console into the Cisco lab (router or switch)","  lab               the lab topology and a challenge (lab reset to start over)","  visitors          how many travellers have visited","  date, uname -a, history, echo, clear, exit"]),
   whoami:()=>line("Joel Koh (许嘉晋). Cleric "+LV+" of the Bastion Domain. AI-enabled project manager retraining in infrastructure and security at Red Alpha ESTP #8, Singapore."),
   neofetch:()=>lines([
     "    _____      joel@questlog",
@@ -55,6 +55,7 @@ const CMDS={
   history:()=>lines(hist.map((h,i)=>`${String(i+1).padStart(3)}  ${h}`)),
   echo:a=>line(a.join(" ")),
   clear:()=>{out.textContent=""},
+  visitors:()=>line(window.QL_VISITS?`Travellers who have passed through the gate: ${window.QL_VISITS.toLocaleString("en-GB")}`:"visitors: the guild's tally keeper is not on duty here."),
   ssh:a=>{const h=(a[a.length-1]||"").replace(/^.*@/,"").toUpperCase();if(!IOS.hosts.includes(h))return line("ssh: try ssh R1 or ssh SW1 (type lab for the map)");lines(IOS.connect(h));sync()},
   telnet:a=>CMDS.ssh(a),console:a=>CMDS.ssh(a),connect:a=>CMDS.ssh(a),
   lab:a=>{if((a[0]||"").toLowerCase()==="reset"){IOS.reset();return line("Lab reset: R1 and SW1 are back to factory defaults.")}lines(LAB)},

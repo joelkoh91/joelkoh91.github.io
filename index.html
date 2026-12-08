@@ -37,6 +37,7 @@
 
 <nav class="abar" aria-label="Sections (keys 1 to 8)" id="abar"></nav>
 
+<main id="main">
 <section class="band" id="map"><div class="wrap">
   <div class="maphead"><h2>The Realm of ESTP #8</h2><span class="k clock" id="clock"></span></div>
   <p class="lede">Eleven keeps, one per training module, in learning order: fundamentals first, cloud last. Red banners mark realms cleared. Choose a keep to read its quest.</p>
@@ -106,7 +107,7 @@
     <div class="enc" id="enc"></div>
     <div class="frame">
       <div class="roller">
-        <div class="diebox" id="die" role="button" tabindex="0" aria-label="Roll the d20"><canvas id="dcv" width="42" height="42"></canvas><b id="dn">20</b></div>
+        <div class="diebox" id="die" role="button" tabindex="0" aria-label="Roll the d20"><canvas id="dcv" width="42" height="42" aria-hidden="true"></canvas><b id="dn" data-n="20" aria-hidden="true"></b></div>
         <div class="math" id="math"><span class="k">Pick an encounter, then roll.</span></div>
       </div>
       <p class="tell" id="tell"></p>
@@ -189,7 +190,8 @@
     <div><div class="frame" style="margin-bottom:16px"><p class="lab" style="margin:0 0 6px">Adventure log: latest deeds</p><ul class="alog" id="advlog"><li class="k">Loading…</li></ul></div><p style="margin-top:0">Carry this banner back to your own hall:</p><div class="b88" role="img" aria-label="Joel's Quest Log button">JOEL'S<br>QUEST LOG</div></div>
   </div>
 </div></section>
-<footer>Set down in the year 2026 by Joel Koh · Hosted on Neocities · No dragons were harmed in the making of these labs</footer>
+</main>
+<footer>Set down by Joel Koh · No dragons were harmed in the making of these labs<span class="visits" id="visits" hidden> · <span class="vlab">Travellers so far</span> <b class="odo" id="odo"></b></span></footer>
 
 <div class="toast frame" id="toast" role="status"></div>
 <div class="crt" id="crt" aria-hidden="true"></div>

@@ -15,7 +15,7 @@ const SLOTS=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1]
 const ORD=["","1st","2nd","3rd","4th","5th","6th"];
 const CCNA=(()=>{const c=CONFIG.ccna||{},today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Singapore"}).format(new Date()),days=c.date?Math.round((Date.parse(c.date)-Date.parse(today))/864e5):null,nice=c.date?new Date(c.date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"";return{passed:c.result==="passed",days,nice}})();
 const CPM=CONFIG.cpmai?` (target ${CONFIG.cpmai})`:"";
-const CREDS=CCNA.passed?`MBA, PMP, CSM, ICAgile Certified Professional, CCNA. In progress: PMI CPMAI${CPM}.`:`MBA, PMP, CSM, ICAgile Certified Professional. CCNA 200-301 exam booked for ${CCNA.nice}. In progress: PMI CPMAI${CPM}.`;
+const CREDS=CCNA.passed?`MBA, PMP, CSM, ICAgile Certified Professional, CCNA. In progress: PMI CPMAI${CPM}.`:`MBA, PMP, CSM, ICAgile Certified Professional. In progress: CCNA 200-301 and PMI CPMAI${CPM}.`;
 const SCORE={},SRC={},PEND={};
 AB.forEach(([k])=>{SRC[k]=[];PEND[k]=0;M.forEach(m=>{if(m.g[k]){if(m.st==="cleared")SRC[k].push([m.c,m.g[k]]);if(m.st==="current")PEND[k]+=m.g[k]}});(BG[k]||[]).forEach(b=>SRC[k].push(b));SCORE[k]=10+SRC[k].reduce((a,b)=>a+b[1],0)});
 const MOD=k=>Math.floor((SCORE[k]-10)/2);
@@ -75,7 +75,7 @@ function draw(){
   const[hx,hy]=P[curI];MP=P;heroPlace(gw!==mapGW);mapGW=gw;
   /* labels and click targets */
   const bw=Math.min(cw*S*.95,150);
-  locs.innerHTML=M.map((m,i)=>{const[x,y]=P[i];return`<button type="button" class="loc" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(m.z)}, ${esc(m.c)}: ${ST[m.st]}" style="left:${x*S-bw/2}px;top:${(y-9)*S}px;width:${bw}px;height:${17*S+28}px"><span>${esc(m.s)}</span></button>`}).join("")+(M.some(m=>m.st==="current")?`<span class="bang" style="left:${hx*S-8}px;top:${(hy-7)*S-44}px">!</span>`:"");
+  locs.innerHTML=M.map((m,i)=>{const[x,y]=P[i];return`<button type="button" class="loc" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(m.s)}: ${esc(m.z)}, ${esc(m.c)}, ${ST[m.st]}" style="left:${x*S-bw/2}px;top:${(y-9)*S}px;width:${bw}px;height:${17*S+28}px"><span>${esc(m.s)}</span></button>`}).join("")+(M.some(m=>m.st==="current")?`<span class="bang" style="left:${hx*S-8}px;top:${(hy-7)*S-44}px">!</span>`:"");
 }
 const mapObs=new ResizeObserver(draw);mapObs.observe(fig);
 /* Joel walks the road to whichever keep is chosen */
@@ -168,13 +168,13 @@ $("adv").onclick=()=>{adv=!adv;$("adv").setAttribute("aria-pressed",String(adv))
 function roll(){
   if(rolling)return;rolling=true;FX.sfx("roll");const x=ENC[enc],r=skill(x[1]);
   const a=1+Math.floor(Math.random()*20),b=1+Math.floor(Math.random()*20),d=adv?Math.max(a,b):a,tot=d+r.bonus,ok=d===20||(d!==1&&tot>=x[2]);
-  const fin=()=>{rolling=false;$("dn").textContent=d;FX.sfx(ok?"ok":"no");if(d===20)FX.ach("nat20");if(d===1)FX.ach("nat1");
+  const fin=()=>{rolling=false;$("dn").dataset.n=d;FX.sfx(ok?"ok":"no");if(d===20)FX.ach("nat20");if(d===1)FX.ach("nat1");
     $("math").innerHTML=`<span class="k">${esc(x[0])}${adv?` · rolled ${a} and ${b}, kept ${d}`:""}</span><span class="big ${ok?"ok":"no"}">${d} ${sgn(r.bonus)} = ${tot} vs DC ${x[2]}</span><span class="${ok?"ok":"no"} px" style="font-size:17px;font-weight:700">${d===20?"Natural 20. Critical success!":d===1?"Natural 1. Critical failure.":ok?"Success.":"Failure."}</span>`;
     $("tell").textContent=ok?x[3]:x[4];
     logA.unshift(`${x[0]}: ${tot} vs DC ${x[2]}, ${ok?"success":"failure"}`);$("log").innerHTML=logA.slice(0,4).map(l=>`<li>&#9656; ${esc(l)}</li>`).join("")};
   if(reduce)return fin();
   spin+=360;$("die").style.transform=`rotate(${spin}deg)`;let k=0;
-  const h=setInterval(()=>{$("dn").textContent=1+Math.floor(Math.random()*20);if(++k>11){clearInterval(h);fin()}},70);
+  const h=setInterval(()=>{$("dn").dataset.n=1+Math.floor(Math.random()*20);if(++k>11){clearInterval(h);fin()}},70);
 }
 $("roll").onclick=roll;$("die").addEventListener("click",roll);$("die").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();roll()}});
 $("goroll").onclick=()=>{$("check").scrollIntoView({behavior:reduce?"auto":"smooth"});$("roll").focus({preventScroll:true})};
@@ -192,7 +192,7 @@ $("seek").textContent=CONFIG.seeking||"";
 /* ===== plain-text profile, used by the terminal (cat cv.txt) ===== */
 const TOOLS="pfSense, Snort, Suricata, Zeek, Nessus, Nipper, CIS Benchmarks, Cisco Packet Tracer (OSPF, EIGRP), Active Directory, Group Policy, PowerShell, Ubuntu and Bash, Python, VMware ESXi and Workstation, TrueNAS, RAID, Zabbix, AWS load balancers and CloudFront, Terraform, Ansible, Puppet, WinRM, Docker, Kubernetes";
 const SUMMARY=()=>({
-  intro:"Joel Koh is an AI-enabled project manager (MBA, PMP, CSM) who has "+(M.every(m=>m.st==="cleared")?"completed all eleven modules of":"been training in infrastructure and security through")+" Red Alpha's Enterprise Specialist Training Programme, cohort 8, in Singapore. He "+(CCNA.passed?"holds the CCNA":`sits the CCNA 200-301 on ${CCNA.nice}`)+" and is working towards PMI's CPMAI"+CPM+".",
+  intro:"Joel Koh is an AI-enabled project manager (MBA, PMP, CSM) who has "+(M.every(m=>m.st==="cleared")?"completed all eleven modules of":"been training in infrastructure and security through")+" Red Alpha's Enterprise Specialist Training Programme, cohort 8, in Singapore. He "+(CCNA.passed?"holds the CCNA":"is preparing for the CCNA 200-301")+" and is working towards PMI's CPMAI"+CPM+".",
   seeking:CONFIG.seeking||"",
   cleared:M.filter(m=>m.st==="cleared").map(m=>m.c),current:M.filter(m=>m.st==="current").map(m=>m.c),locked:M.filter(m=>m.st==="locked").map(m=>m.c),
   skills:SK.filter(s=>skill(s[0]).lvl>=1).map(s=>s[0]),tools:TOOLS,creds:CREDS,
@@ -224,15 +224,29 @@ let wasNight=FX.night();
 const tick=()=>{const n=FX.night();$("clock").textContent=`Singapore time ${FX.sgTime()} · ${n?"night: the keeps have lit their lamps":"day"}`;if(n!==wasNight){wasNight=n;draw()}};tick();setInterval(tick,60000);
 (async()=>{const el=$("advlog"),{user,repo}=CONFIG.github;
   if(!user||!repo){el.innerHTML='<li class="k">Appears once the site is on GitHub and CONFIG.github is set in data/quests.js.</li>';return}
+  const KEY="ql-advlog",show=deeds=>{el.innerHTML=deeds.map(([d,m])=>`<li><span class="k">${esc(d)}</span> ${esc(m)}</li>`).join("")||'<li class="k">New deeds will be recorded here as quests are completed.</li>'};
+  let cached=null;try{cached=JSON.parse(localStorage.getItem(KEY)||"null")}catch{}
+  if(cached&&Date.now()-cached.t<36e5)return show(cached.d);   /* GitHub allows 60 requests an hour per visitor: reuse for an hour */
   try{const r=await fetch(`https://api.github.com/repos/${encodeURIComponent(user)}/${encodeURIComponent(repo)}/commits?per_page=30`);if(!r.ok)throw new Error(r.status);const js=await r.json();
     const generic=/^(Add files via upload|(Create|Update|Delete|Rename|Upload) \S+|Initial commit|Merge .*)$/i,deeds=js.map(c=>[String(c.commit.author.date).slice(0,10),String(c.commit.message).split("\n")[0]]).filter(([,m])=>!generic.test(m.trim())).slice(0,6);
-    el.innerHTML=deeds.map(([d,m])=>`<li><span class="k">${esc(d)}</span> ${esc(m)}</li>`).join("")||'<li class="k">New deeds will be recorded here as quests are completed.</li>'}
-  catch{el.innerHTML='<li class="k">The ravens could not reach GitHub just now.</li>'}})();
+    try{localStorage.setItem(KEY,JSON.stringify({t:Date.now(),d:deeds}))}catch{}
+    show(deeds)}
+  catch{if(cached)return show(cached.d);el.innerHTML='<li class="k">The ravens could not reach GitHub just now.</li>'}})();
+/* ===== visitor counter (GoatCounter: no cookies, no personal data) ===== */
+(async()=>{const code=(CONFIG.goatcounter||"").trim();if(!code)return;const base=`https://${encodeURIComponent(code)}.goatcounter.com`;
+  if(CONFIG.site&&location.origin===new URL(CONFIG.site).origin){const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter=base+"/count";document.head.append(sc)}
+  try{const r=await fetch(base+"/counter/TOTAL.json");if(!r.ok)return;const n=String((await r.json()).count||"").replace(/\D/g,"");if(!n)return;
+    $("odo").textContent=n.padStart(6,"0");$("visits").hidden=false;window.QL_VISITS=+n}catch{}})();
+/* ===== keyboard access to boxes that scroll (fit-to-screen layout) ===== */
+const markScrollers=()=>{document.querySelectorAll("main *").forEach(el=>{const cs=getComputedStyle(el),sc=(/(auto|scroll)/.test(cs.overflowY)&&el.scrollHeight>el.clientHeight+1)||(/(auto|scroll)/.test(cs.overflowX)&&el.scrollWidth>el.clientWidth+1);
+  const own=el.dataset.sf!==undefined,ti=el.getAttribute("tabindex");if(sc&&!own&&(ti===null||ti==="-1")&&!el.matches("button,a,input,canvas")){el.dataset.sf=ti||"";el.tabIndex=0;if(!el.hasAttribute("aria-label")&&!el.getAttribute("role")){const h=el.querySelector("h3,h4,.lbl,.lab");el.setAttribute("role","region");el.setAttribute("aria-label",(h?h.textContent.trim():el.dataset.n||"Scrollable content").slice(0,60))}}
+  else if(!sc&&own){if(el.dataset.sf)el.setAttribute("tabindex",el.dataset.sf);else el.removeAttribute("tabindex");delete el.dataset.sf;if(el.getAttribute("role")==="region"){el.removeAttribute("role");el.removeAttribute("aria-label")}}})};
+let msT=0;const msLater=()=>{clearTimeout(msT);msT=setTimeout(markScrollers,300)};window.addEventListener("resize",msLater);window.addEventListener("load",msLater);new MutationObserver(msLater).observe($("main"),{childList:true,subtree:true});msLater();
 
 /* ===== CCNA countdown and credentials ===== */
 $("creds").textContent=CREDS;
 $("ccnalede").textContent=CCNA.passed?"Joel has cleared all six halls and claimed the CCNA.":CCNA.days>0?`The final assault on the halls is set for ${CCNA.nice}: ${CCNA.days} day${CCNA.days===1?"":"s"} to go.`:CCNA.days===0?"Today is the day of the final assault. Wish him a natural 20.":"The final assault has happened. The result will be recorded here soon.";
-$("ccnadrop").textContent=CCNA.passed?"Claimed! Joel is CCNA certified.":`Falls from the sixth hall on ${CCNA.nice}. Not yet claimed.`;
+$("ccnadrop").textContent=CCNA.passed?"Claimed! Joel is CCNA certified.":CCNA.days>0?`Falls from the sixth hall on ${CCNA.nice}. Not yet claimed.`:"Not yet claimed: the result is on its way.";
 
 /* ===== spellbook: sideways scroller with buttons and arrow keys ===== */
 {const sb=$("sb"),step=d=>{const c=sb.querySelector(".sp");const w=c?c.getBoundingClientRect().width+16:300;sb.scrollBy({left:d*w*Math.max(1,Math.floor(sb.clientWidth/w)),behavior:reduce?"auto":"smooth"})};

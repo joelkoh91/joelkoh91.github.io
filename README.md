@@ -41,6 +41,16 @@ Write-ups live in [`scrolls/`](scrolls/) as Markdown. To add a new one:
 1. Copy an existing scroll, keeping the front matter, and write it. Never include real IPs, credentials or course material.
 2. Set `scroll:true` on that module in `data/quests.js`, so the quest log links to it.
 
+### Visitor counter
+
+The footer shows a retro visitor counter once it is switched on. It uses [GoatCounter](https://www.goatcounter.com), which sets no cookies and collects no personal data.
+
+1. Sign up at goatcounter.com and pick a code, for example `joelkoh91`.
+2. In GoatCounter's settings, tick "Allow adding visitor counts on your website".
+3. Put the code in `goatcounter:""` in `data/quests.js` and commit.
+
+Visits are only counted on the live site, never on a local copy or preview. The Adventure log is cached in the visitor's browser for an hour to stay within GitHub's API limit.
+
 ## How it's built
 
 Plain HTML, CSS and JavaScript, with no framework and no build step. GitHub Pages serves `index.html` as-is and builds only the scrolls with Jekyll. The pixel art is drawn in code: map sprites on a low-resolution canvas scaled up with crisp pixels, and UI sprites as SVG. The fonts are self-hosted (Jacquarda Bastarda 9, Pixelify Sans, VT323, and Press Start 2P for digits, all under the SIL Open Font License).

@@ -25,5 +25,8 @@
   <article class="page">{{ content }}</article>
 </main>
 <footer>Set down by Joel Koh · <a href="{{ '/' | relative_url }}">Return to the chronicle</a></footer>
+<script src="{{ '/data/quests.js' | relative_url }}"></script>
+<script>/* counts this page for the visitor counter, only on the live site */
+if(CONFIG.goatcounter&&CONFIG.site&&location.origin===new URL(CONFIG.site).origin){const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter="https://"+encodeURIComponent(CONFIG.goatcounter.trim())+".goatcounter.com/count";document.head.append(sc)}</script>
 </body>
 </html>

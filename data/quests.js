@@ -12,6 +12,7 @@ const CONFIG={
   github:{user:"joelkoh91",repo:"joelkoh91.github.io"},   /* powers the Adventure log */
   contact:{email:"joelkoh91@gmail.com",linkedin:"https://www.linkedin.com/in/kohjoel/",guestbook:""},
   site:"https://joelkoh91.github.io",
+  goatcounter:"",                        /* your GoatCounter code, e.g. "joelkoh91", for the visitor counter */
   ccna:{date:"2026-12-19",result:""},    /* set result:"passed" after the exam to claim the legendary drop */
   cpmai:"mid 2027",                      /* target for PMI CPMAI */
   seeking:"Not open to new roles: under bond until January 2030."
