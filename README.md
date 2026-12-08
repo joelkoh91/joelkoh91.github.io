@@ -21,6 +21,7 @@ A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art
 - **Spellbook:** every technical skill written as a cleric spell, with the real tool as its "arcane focus".
 - **Skill checks:** d20 rolls against real operations scenarios, showing the odds.
 - **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
+- **CCNA cheat sheet:** free, unofficial CCNA 200-301 v1.1 study notes at [/ccna-cheat-sheet/](https://joelkoh91.github.io/ccna-cheat-sheet/), built by Jekyll from [`ccna-cheat-sheet.md`](ccna-cheat-sheet.md) with the [`guide`](_layouts/guide.html) layout, a plain study design separate from the pixel-art theme. Recall answers are click-to-reveal, a contents sidebar follows your place, and printing shows every answer.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
 - **Cisco lab:** in the terminal, `lab` shows a small router and switch topology; `ssh R1` or `ssh SW1` opens a simulated IOS CLI (abbreviations, `?` help, Tab completion, OSPF, VLANs, ping). A teaching toy, not real IOS.
 - **Achievements**, an adventure log of recent commits, and optional 8-bit sound.
