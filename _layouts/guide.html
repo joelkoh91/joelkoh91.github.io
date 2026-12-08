@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{ page.title }} · Joel's Quest Log</title>
+<title>{{ page.title }} · Joel Koh</title>
 <meta name="description" content="{{ page.description }}">
+<meta name="color-scheme" content="light dark">
 <link rel="canonical" href="https://joelkoh91.github.io{{ page.url }}">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{{ page.title }}">
@@ -12,40 +13,157 @@
 <meta property="og:url" content="https://joelkoh91.github.io{{ page.url }}">
 <meta property="og:image" content="https://joelkoh91.github.io/assets/og.png">
 <link rel="icon" type="image/png" href="{{ '/assets/favicon.png' | relative_url }}">
-<link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}">
-<script src="{{ '/js/sprites.js' | relative_url }}"></script>
 <style>
-.guide{max-width:980px;margin:0 auto}
-.guide .page{font-size:21px;line-height:1.35;padding:14px 22px}
-.guide .page h2{font-family:"Pixelify Sans",monospace;font-size:26px;color:var(--red);text-shadow:none;margin:34px 0 8px;padding-top:10px;border-top:3px dotted var(--brown)}
-.guide .page h3{font-size:21px;color:var(--brown);margin:22px 0 6px}
-.guide .page a{color:var(--red)}
-.guide .page code,.guide .page pre{font-family:VT323,monospace;background:#e2cf9f;padding:0 4px}
-.guide .page pre{padding:10px;overflow-x:auto;line-height:1.15}
-.guide .page pre code{padding:0;background:none}
-.guide .page table{border-collapse:collapse;width:100%;margin:10px 0 16px;font-size:19px;display:block;overflow-x:auto}
-.guide .page th,.guide .page td{border:2px solid #b8955a;padding:3px 8px;text-align:left;vertical-align:top}
-.guide .page th{background:#dcc591;font-family:"Pixelify Sans",monospace;font-size:16px}
-.guide .page blockquote{margin:12px 0;padding:8px 14px;background:#e2cf9f;border-left:6px solid var(--brown)}
-.guide .page blockquote p{margin:0}
-.guide .page li{margin:2px 0}
-.recall{display:grid;gap:6px;margin:6px 0 14px}
-.recall details{background:#e2cf9f;border:2px solid #b8955a;padding:6px 10px}
-.recall summary{cursor:pointer;font-weight:600}
-.recall summary::marker{color:var(--red)}
-.recall details[open] summary{margin-bottom:4px}
-.recall details p{margin:0;color:var(--red)}
-.guide .meta{margin:0 0 20px}
-@media print{body{background:#fff}body::after{display:none}.guide .page{border:0;padding:0}.recall details{break-inside:avoid}}
+/* Study-guide layout: plain, readable and printable. Independent of the site's pixel-art theme. */
+:root{
+  --bg:#ffffff;--surface:#f6f8fa;--surface2:#eef2f6;--text:#1f2328;--muted:#59636e;--border:#d1d9e0;
+  --accent:#0b5cad;--accent-soft:#e8f1fb;--answer:#0a6b3c;--warn-soft:#fff8e6;--warn:#9a6700;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0d1117;--surface:#161b22;--surface2:#1c232c;--text:#e6edf3;--muted:#9198a1;--border:#30363d;
+  --accent:#58a6ff;--accent-soft:#132339;--answer:#56d364;--warn-soft:#2b2210;--warn:#d29922;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans)}
+a{color:var(--accent);text-underline-offset:2px}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--border)}
+.topbar .in{max-width:1240px;margin:0 auto;padding:10px 24px;display:flex;gap:16px;align-items:center;justify-content:space-between;font-size:14px}
+.topbar .brand{font-weight:600;color:var(--text);text-decoration:none}
+.topbar nav{display:flex;gap:16px}
+.topbar nav a{color:var(--muted);text-decoration:none}
+.topbar nav a:hover{color:var(--accent)}
+
+.shell{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:48px}
+@media (min-width:1100px){.shell{grid-template-columns:230px minmax(0,1fr)}}
+
+.toc{display:none}
+@media (min-width:1100px){
+  .toc{display:block;position:sticky;top:72px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;padding:28px 0;font-size:14px}
+  .toc p{margin:0 0 8px;font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .toc ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--border)}
+  .toc a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;line-height:1.35}
+  .toc a:hover{color:var(--text)}
+  .toc a.on{color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  .inline-toc{display:none}
+}
+
+main{max-width:860px;padding:36px 0 64px}
+.hero h1{font-size:clamp(28px,4vw,38px);line-height:1.15;margin:0 0 8px;letter-spacing:-.01em}
+.hero .meta{margin:0 0 28px;color:var(--muted);font-size:14px}
+
+.doc h2{font-size:24px;line-height:1.25;margin:48px 0 12px;padding-top:20px;border-top:1px solid var(--border)}
+.doc h3{font-size:18px;line-height:1.3;margin:28px 0 8px}
+.doc p,.doc ul,.doc ol{margin:0 0 14px}
+.doc ul,.doc ol{padding-left:24px}
+.doc li{margin:3px 0}
+.doc li>ul,.doc li>ol{margin:4px 0 0}
+.doc strong{font-weight:600}
+.doc em{font-style:italic}
+.doc hr{border:0;border-top:1px solid var(--border);margin:32px 0}
+
+.doc code{font:0.875em/1.4 var(--mono);background:var(--surface2);padding:.15em .35em;border-radius:4px}
+.doc pre{background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:12px 14px;overflow-x:auto;margin:0 0 16px}
+.doc pre code{background:none;padding:0;font-size:13.5px;line-height:1.5}
+
+.table-wrap{overflow-x:auto;margin:0 0 18px;border:1px solid var(--border);border-radius:6px}
+.doc table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.45}
+.doc th,.doc td{padding:7px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+.doc th{background:var(--surface);font-weight:600;white-space:nowrap}
+.doc tbody tr:nth-child(even){background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.doc tbody tr:last-child td{border-bottom:0}
+.doc td code{white-space:nowrap}
+
+.doc blockquote{margin:0 0 16px;padding:12px 16px;background:var(--accent-soft);border-left:4px solid var(--accent);border-radius:0 6px 6px 0}
+.doc blockquote p{margin:0}
+.doc blockquote.notice{background:var(--warn-soft);border-left-color:var(--warn)}
+
+.recall{display:grid;gap:8px;margin:4px 0 20px;counter-reset:q}
+.recall details{border:1px solid var(--border);border-radius:6px;background:var(--bg)}
+.recall summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:10px 14px;font-weight:500}
+.recall summary::-webkit-details-marker{display:none}
+.recall summary::before{counter-increment:q;content:"Q" counter(q);flex:none;font:600 12px/1 var(--sans);color:var(--muted);min-width:24px}
+.recall summary::after{content:"Show answer";margin-left:auto;flex:none;font-size:12px;color:var(--accent);white-space:nowrap}
+.recall details[open] summary::after{content:"Hide"}
+.recall details p{margin:0;padding:0 14px 12px 48px;color:var(--answer);font-weight:600}
+.recall summary:hover{background:var(--surface)}
+
+footer{border-top:1px solid var(--border);color:var(--muted);font-size:14px}
+footer .in{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
+
+@media (max-width:640px){
+  body{font-size:15.5px}
+  .topbar .in,.shell,footer .in{padding-left:16px;padding-right:16px}
+  .topbar nav a.long{display:none}
+  .doc h2{font-size:21px}
+  .recall details p{padding-left:14px}
+}
+
+@media print{
+  @page{margin:16mm 14mm}
+  :root{--bg:#fff;--surface:#f3f3f3;--surface2:#efefef;--text:#000;--muted:#444;--border:#bbb;--accent:#000;--accent-soft:#f3f3f3;--answer:#000;--warn-soft:#f3f3f3;--warn:#000}
+  body{font-size:10.5pt;line-height:1.45}
+  .topbar,.toc,.inline-toc,footer{display:none}
+  .shell{display:block;padding:0}
+  main{max-width:none;padding:0}
+  .doc h2{break-after:avoid;margin-top:24px}
+  .doc h3{break-after:avoid}
+  .table-wrap,.doc pre,.recall details{break-inside:avoid}
+  .table-wrap{overflow:visible}
+  .recall summary::after,.recall details[open] summary::after{content:none}
+  a{text-decoration:none;color:inherit}
+}
 </style>
 </head>
 <body>
-<main class="band guide">
-  <p><a href="{{ '/' | relative_url }}#halls">&#9664; Back to the Six Halls of the CCNA</a></p>
-  <h1 style="font-size:clamp(34px,6vw,56px);color:var(--gold2);margin:0 0 6px">{{ page.title }}</h1>
-  <p class="k meta">Free study notes by Joel Koh{% if page.updated %} · Last updated {{ page.updated | date: "%-d %b %Y" }}{% endif %}</p>
-  <article class="page">{{ content }}</article>
-</main>
-<footer>Set down by Joel Koh · <a href="{{ '/' | relative_url }}">Return to the chronicle</a></footer>
+<header class="topbar"><div class="in">
+  <a class="brand" href="{{ '/' | relative_url }}">Joel Koh</a>
+  <nav aria-label="Site"><a class="long" href="{{ '/' | relative_url }}#halls">CCNA quest</a><a href="#sources">Sources</a><a href="#top">Top</a></nav>
+</div></header>
+<div class="shell" id="top">
+  <aside class="toc" aria-label="Contents"><p>Contents</p><ol id="tocl"></ol></aside>
+  <main>
+    <div class="hero">
+      <h1>{{ page.title }}</h1>
+      <p class="meta">Free, unofficial study notes by Joel Koh{% if page.updated %} · Last updated {{ page.updated | date: "%-d %B %Y" }}{% endif %}</p>
+    </div>
+    <article class="doc">{{ content }}</article>
+  </main>
+</div>
+<footer><div class="in">© Joel Koh · <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a> · Not affiliated with Cisco. CCNA and Cisco are trademarks of Cisco Systems, Inc. · <a href="{{ '/' | relative_url }}">joelkoh91.github.io</a></div></footer>
+<script>
+(()=>{
+  const doc=document.querySelector(".doc");
+  // Wrap tables so wide ones scroll sideways on small screens.
+  doc.querySelectorAll("table").forEach(t=>{const w=document.createElement("div");w.className="table-wrap";t.before(w);w.append(t)});
+  // Tag the inline contents line and the version notice.
+  doc.querySelectorAll("p").forEach(p=>{if(/^On this page:/.test(p.textContent))p.classList.add("inline-toc")});
+  doc.querySelectorAll("blockquote").forEach(b=>{if(/^Version notice:/.test(b.textContent.trim()))b.classList.add("notice")});
+  // Build the sidebar from the inline contents links (short labels), falling back to the h2 text.
+  const list=document.getElementById("tocl"),links=[];
+  const inline=doc.querySelector(".inline-toc");
+  const items=inline?[...inline.querySelectorAll("a[href^='#']")].map(a=>[a.getAttribute("href").slice(1),a.textContent])
+    :[...doc.querySelectorAll("h2[id]")].map(h=>[h.id,h.textContent]);
+  items.forEach(([id,label])=>{if(!document.getElementById(id))return;const li=document.createElement("li"),a=document.createElement("a");a.href="#"+id;a.textContent=label;li.append(a);list.append(li);links.push(a)});
+  // Highlight the section being read.
+  if("IntersectionObserver" in window&&links.length){
+    const map=new Map(links.map(a=>[a.hash.slice(1),a]));let current;
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){current&&current.classList.remove("on");current=map.get(e.target.id);current&&current.classList.add("on")}})},{rootMargin:"-80px 0px -70% 0px"});
+    map.forEach((_,id)=>io.observe(document.getElementById(id)));
+  }
+  // Print every answer.
+  addEventListener("beforeprint",()=>doc.querySelectorAll(".recall details").forEach(d=>{d.dataset.was=d.open?"1":"";d.open=true}));
+  addEventListener("afterprint",()=>doc.querySelectorAll(".recall details").forEach(d=>{d.open=d.dataset.was==="1"}));
+})();
+</script>
+<script src="{{ '/data/quests.js' | relative_url }}"></script>
+<script>/* counts this page for the visitor counter, only on the live site */
+if(typeof CONFIG!=="undefined"&&CONFIG.goatcounter&&CONFIG.site&&location.origin===new URL(CONFIG.site).origin){const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";sc.dataset.goatcounter="https://"+encodeURIComponent(CONFIG.goatcounter.trim())+".goatcounter.com/count";document.head.append(sc)}</script>
 </body>
 </html>
