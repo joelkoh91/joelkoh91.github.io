@@ -23,6 +23,7 @@ A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art
 - **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
 - **Cisco lab:** in the terminal, `lab` shows a router and switch topology with 11 challenges (`lab 3` for hints, `lab rogue` to plug in a rogue laptop). `ssh R1` or `ssh SW1` opens a simulated IOS CLI with abbreviations, `?` help, Tab completion, `show` filters and pings that really travel the model. A teaching lab, not real IOS.
+- **CCNA cheat sheet:** free, unofficial CCNA 200-301 v1.1 study notes at [/ccna-cheat-sheet/](https://joelkoh91.github.io/ccna-cheat-sheet/), built by Jekyll from [`ccna-cheat-sheet.md`](ccna-cheat-sheet.md) with its own plain study layout ([`_layouts/guide.html`](_layouts/guide.html)), separate from the pixel-art theme. Recall answers are click-to-reveal, a contents sidebar follows your place, and printing shows every answer.
 - **Achievements** (30, in six groups), an adventure log of recent commits, optional 8-bit sound effects, and optional original chiptune music: a looping map theme that crossfades into a battle loop during boss fights, plus a fanfare for achievements.
 
 ## Updating the quest log
@@ -73,6 +74,7 @@ js/ios.js           the simulated Cisco IOS router and switch: VLANs, trunks, ro
                     static routes, DHCP, NAT/PAT, ACLs, port security, STP, SSH and IPv6, with 11 lab challenges
 js/terminal.js      the retro shell
 scrolls/            lab write-ups (Markdown, built by Jekyll)
+ccna-cheat-sheet.md the CCNA study guide (built by Jekyll with _layouts/guide.html)
 .github/workflows/  CI: JS syntax, HTML validation, link check, Lighthouse
 ```
 
