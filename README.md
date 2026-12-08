@@ -23,7 +23,7 @@ A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art
 - **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
 - **Cisco lab:** in the terminal, `lab` shows a small router and switch topology; `ssh R1` or `ssh SW1` opens a simulated IOS CLI (abbreviations, `?` help, Tab completion, OSPF, VLANs, ping). A teaching toy, not real IOS.
-- **Achievements**, an adventure log of recent commits, and optional 8-bit sound.
+- **Achievements** (30, in six groups), an adventure log of recent commits, optional 8-bit sound effects, and optional original chiptune music: a looping map theme that crossfades into a battle loop during boss fights, plus a fanfare for achievements.
 
 ## Updating the quest log
 
@@ -61,12 +61,14 @@ css/style.css       styles and self-hosted fonts
 data/quests.js      everything you edit: modules, skills, spells, encounters, contact
 js/sprites.js       pixel art and the 9-slice window frames
 js/fx.js            achievements, sound, Singapore day and night
+js/music.js         original chiptune scores, rendered in the browser into seamless loops
 js/app.js           map, quest log, character sheet, spellbook, skill checks
 js/bfx.js           battle effects for every spell, item and boss move
 assets/sfx/         38 8-bit sound effects, made by tools/make_sfx.py
 tools/make_sfx.py   rebuilds the sounds from scratch (needs numpy and ffmpeg)
 js/games.js         boss battles, Subnet Sigils, Firewall Keep
-js/ios.js           the simulated Cisco IOS router and switch
+js/ios.js           the simulated Cisco IOS router and switch: VLANs, trunks, router on a stick, OSPF, EIGRP,
+                    static routes, DHCP, NAT/PAT, ACLs, port security, STP, SSH and IPv6, with 11 lab challenges
 js/terminal.js      the retro shell
 scrolls/            lab write-ups (Markdown, built by Jekyll)
 .github/workflows/  CI: JS syntax, HTML validation, link check, Lighthouse
