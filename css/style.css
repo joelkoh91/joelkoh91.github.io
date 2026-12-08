@@ -3,6 +3,10 @@
 @font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/pixelify-sans-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/pixelify-sans-latin-600-normal.woff2) format("woff2");font-weight:600;font-display:swap}
 @font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/pixelify-sans-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+/* digits, + and / come from Press Start 2P: Pixelify's 2 and 8 are hard to read */
+@font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0030-0039,U+002B,U+002F;size-adjust:64%}
+@font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-weight:600;font-display:swap;unicode-range:U+0030-0039,U+002B,U+002F;size-adjust:64%}
+@font-face{font-family:"Pixelify Sans";src:url(../assets/fonts/press-start-2p-latin-400-normal.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0030-0039,U+002B,U+002F;size-adjust:64%}
 @font-face{font-family:"VT323";src:url(../assets/fonts/vt323-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 /* VOICE occasion: a high-fantasy chronicle of one adventurer, played as a 16-bit RPG, that still reads as a CV in thirty seconds
    IDEA the pause menu of a 16-bit fantasy RPG: overworld map, 5e character sheet, spellbook, notched pixel windows with gold trim
@@ -59,6 +63,8 @@ a{color:var(--gold2)}
 .mapf{padding:6px;display:flex;flex-direction:column}
 .fig{position:relative;flex:1;min-height:clamp(440px,42vw,530px);overflow:hidden;background:#e9d8ac}
 .fig canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.mhero{position:absolute;left:0;top:0;pointer-events:none;will-change:transform}.mhero svg{display:block;animation:i-bob 1.4s steps(2) infinite}
+.mhero.walking svg{animation:none}.mhero.left svg{scale:-1 1}
 .loc{position:absolute;margin:0;padding:0;min-height:0;background:transparent;box-shadow:none;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
 .loc:hover,.loc:active{background:transparent;box-shadow:none;padding:0}
 .loc span{font:700 15px/1 "Pixelify Sans",monospace;color:var(--ink);background:rgba(236,220,180,.92);padding:4px 6px;box-shadow:0 -2px var(--ink),0 2px var(--ink),-2px 0 var(--ink),2px 0 var(--ink);white-space:nowrap}
@@ -236,11 +242,31 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .bfield{position:relative;aspect-ratio:16/9;background:linear-gradient(#f6f1d8 0 52%,#e6eec6 52%);overflow:hidden}
 .bfield::before{content:"";position:absolute;left:0;right:0;bottom:0;height:48%;background:repeating-linear-gradient(90deg,transparent 0 22px,rgba(120,150,70,.12) 22px 24px),repeating-linear-gradient(0deg,transparent 0 10px,rgba(120,150,70,.10) 10px 12px)}
 .plat{position:absolute;border-radius:50%;background:radial-gradient(ellipse at center,#c4d394 0 52%,#94a862 53% 68%,transparent 69%)}
-.eplat{right:5%;top:37%;width:36%;height:17%}
+.eplat{right:2%;top:37%;width:34%;height:17%}
 .pplat{left:3%;bottom:3%;width:40%;height:19%}
-.esprite{position:absolute;right:15%;top:5%;width:21%}
+.esprite{position:absolute;right:7%;bottom:51%;width:23%}
 .psprite{position:absolute;left:13%;bottom:10%;width:19%}
 .esprite svg,.psprite svg{display:block;width:100%;height:auto}
+/* sprite motion in battle: idle loops, blinking, casting pose, effects canvas */
+.sw{position:relative}.sw .eyes,.sw .cast{position:absolute;left:0;top:0;display:none}
+.esprite.shut .sw .eyes,.psprite.casting .sw .cast{display:block}
+.bfx{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none}
+.psprite .sw{animation:i-bob 1.4s steps(2) infinite}
+.esprite[data-idle=float] .sw{animation:i-float 2.4s steps(6) infinite}
+.esprite[data-idle=stomp] .sw{animation:i-stomp 1.3s steps(2) infinite}
+.esprite[data-idle=sway] .sw{animation:i-sway 1.8s steps(4) infinite}
+.esprite[data-idle=bob] .sw{animation:i-bob .9s steps(2) infinite}
+.esprite[data-idle=breathe] .sw{animation:i-bob 1.5s steps(2) infinite}
+.esprite[data-idle=hop] .sw{animation:i-hop 1s steps(1) infinite}
+.esprite[data-idle=buzz] .sw{animation:i-buzz .45s steps(1) infinite}
+@keyframes i-bob{50%{transform:translateY(-4%)}}
+@keyframes i-float{0%,100%{transform:none}50%{transform:translateY(-9%)}}
+@keyframes i-stomp{50%{transform:translateY(3%)}}
+@keyframes i-sway{0%,50%,100%{transform:none}25%{transform:translateX(-4%)}75%{transform:translateX(4%)}}
+@keyframes i-hop{0%,50%,100%{transform:none}25%{transform:translateY(-10%)}}
+@keyframes i-buzz{0%{transform:none}25%{transform:translate(3%,-3%)}50%{transform:translate(-3%,2%)}75%{transform:translate(2%,3%)}}
+.bfield.shake{animation:shake .4s steps(6)}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-1.2%,.6%)}40%{transform:translate(1.2%,-.6%)}60%{transform:translate(-.8%,-.4%)}80%{transform:translate(.8%,.4%)}}
 .ibox{position:absolute;min-width:44%;background:#fbf8ea;padding:6px 10px 8px;box-shadow:0 0 0 3px #1a1a1a,inset 0 -3px #d8d2b8;font:700 clamp(12px,1.6vw,16px)/1.2 "Pixelify Sans",monospace}
 .ebox{left:4%;top:7%}
 .pbox{right:4%;bottom:7%}

@@ -20,6 +20,13 @@ const atkBonus=()=>PB+MOD("WIS");
 const beaten=new Set();let B=null,busy=false,menu=null,cur=0,skip=null;
 const scr=$("bscreen"),msgEl=$("bmsg"),menuEl=$("bmenu");
 const UP=t=>t.toUpperCase();
+/* sprite motion: idle loops per creature, blinking eyes, Joel's casting pose, and battle effects */
+const IDLE={"net-basics":"float",linux:"stomp",python:"sway",windows:"float",os:"bob",cisco:"breathe",troubleshooting:"hop",compliance:"stomp",enterprise:"buzz",automation:"float",cloud:"sway"};
+const EYES={"net-basics":"Ee",linux:"R",python:"E",windows:"E",os:"E",cisco:"E",troubleshooting:"Ee",compliance:"Ee",automation:"E",cloud:"E"};
+let blinkT=0;
+function blinkLoop(){clearTimeout(blinkT);if(reduceM)return;blinkT=setTimeout(()=>{const e=$("esprite");if(B&&!B.over&&e.querySelector(".eyes")){e.classList.add("shut");setTimeout(()=>e.classList.remove("shut"),150)}if(B&&!B.over)blinkLoop()},2200+Math.random()*2600)}
+const fx=(name)=>{const p=BFX.play(name);skip=()=>BFX.end();return p};
+const pose=on=>$("psprite").classList.toggle("casting",on);
 const BN=()=>UP(M[B.i].boss.replace(/^the /,"").replace(/ \(.*\)$/,""));
 const wait=ms=>new Promise(r=>{const t=setTimeout(r,reduceM?Math.min(ms,150):ms);skip=()=>{clearTimeout(t);r()}});
 const logLine=(t,cls)=>{const li=document.createElement("li");li.textContent=t;if(cls)li.className=cls;$("blog").prepend(li);while($("blog").children.length>40)$("blog").lastChild.remove()};
@@ -83,7 +90,9 @@ async function startBattle(i){
   if(busy)return;busy=true;const hp=22+i*5;
   B={i,bhp:hp,bmax:hp,ac:11+Math.floor(i/2),atk:5+Math.floor(i/2),php:HP,slots:[0,...SLOTS],cd:2,bag:{coffee:3,snap:1},over:false};
   renderList();const [c1,c2]=BCOL[i%BCOL.length];
-  $("esprite").innerHTML=pxsvg(SPR.beast,6,{M:c1,m:c2});$("psprite").innerHTML=pxsvg(SPR.hero,6);
+  const bs=SPR.boss[M[i].id];const id=M[i].id,shut={};if(bs)[...(EYES[id]||"")].forEach(k=>{shut[k]=bs.p.k});
+  $("esprite").innerHTML=`<div class="sw">${bs?pxsvg(bs.r,6,bs.p)+(EYES[id]?pxsvg(bs.r,6,{...bs.p,...shut}).replace('class="pxi"','class="pxi eyes"'):""):pxsvg(SPR.beast,6,{M:c1,m:c2})}</div>`;
+  $("esprite").dataset.idle=IDLE[id]||"bob";$("psprite").innerHTML=`<div class="sw">${pxsvg(SPR.hero,6)}${pxsvg(SPR.heroCast,6).replace('class="pxi"','class="pxi cast"')}</div>`;pose(false);blinkLoop();
   scr.classList.add("live");scr.classList.remove("over");$("esprite").classList.remove("faint");$("psprite").classList.remove("faint");drawInfo();
   scr.focus({preventScroll:true});FX.sfx("roll");
   await anim(scr,"wipe",500);$("esprite").classList.add("enter-e");$("psprite").classList.add("enter-p");await wait(650);
@@ -92,31 +101,32 @@ async function startBattle(i){
   await say(`Skills learned in ${M[i].z} hit it hardest.`,900);
   busy=false;mainMenu();
 }
-async function hurtBoss(dmg){B.bhp=Math.max(0,B.bhp-dmg);FX.sfx("hit");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.bmax);await wait(450)}
-async function hurtJoel(dmg){B.php=Math.max(0,B.php-dmg);FX.sfx("hit");await anim($("psprite"),"blink",500);drawInfo();await wait(450)}
+async function hurtBoss(dmg){B.bhp=Math.max(0,B.bhp-dmg);FX.sfx("hit");BFX.num("esprite",dmg,"#fff");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.bmax);await wait(450)}
+async function hurtJoel(dmg){B.php=Math.max(0,B.php-dmg);FX.sfx("hit");BFX.num("psprite",dmg,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(450)}
 async function turn(a){
   if(busy||!B||B.over)return;busy=true;let bossSkips=false;menuEl.hidden=true;scr.classList.remove("cmd","sub");menu=null;
   if(a.kind==="weapon"){
-    await anim($("psprite"),"lunge-p",350);
     const r=d(20),tot=r+PB+MOD("STR"),hit=r===20||(r!==1&&tot>=B.ac);
-    await say(`${UP("Joel")} swings the MORNINGSTAR!`);
-    if(hit){if(r===20)await say("A critical hit!");await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else await say(`${tot} against AC ${B.ac}. It missed!`);
+    await say(`${UP("Joel")} swings the MORNINGSTAR!`,350);
+    const lg=anim($("psprite"),"lunge-p",350);
+    if(hit){await Promise.all([lg,fx("swing")]);if(r===20)await say("A critical hit!");await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
   }else if(a.kind==="cd"){
-    B.cd--;await say(`${UP("Joel")} raises the holy symbol: TURN UNDEAD!`);
+    B.cd--;await say(`${UP("Joel")} raises the holy symbol: TURN UNDEAD!`,350);pose(true);await fx("turn");pose(false);
     const save=d(20)+2,dc=8+PB+MOD("WIS");
     if(save<dc){await say(`${BN()} fails its save and flees in terror!`);await hurtBoss(dice(4,8));bossSkips=true;logLine("Real skill: hunting zombie processes, orphaned VMs and stale accounts.","real")}
     else await say(`${BN()} resists! (${save} against DC ${dc})`);
   }else if(a.kind==="spell"){
     const s=a.s,L=s[1];if(L>0)B.slots[L]--;
-    await anim($("psprite"),"lunge-p",350);await say(`${UP("Joel")} casts ${UP(s[0].split(":")[0])}!`);
+    await say(`${UP("Joel")} casts ${UP(s[0].split(":")[0])}!`,350);
     const r=d(20),tot=r+atkBonus(),hit=r===20||(r!==1&&tot>=B.ac);
+    pose(true);await anim($("psprite"),"lunge-p",350);await fx(hit?BFX.spell(s):"fizzle");pose(false);
     if(hit){let dmg=dice((L===0?2:L+1)*(r===20?2:1),8);if(r===20)await say("A critical hit!");
       if(s[9]===B.i){dmg*=2;await say("The right tool for the job! Double damage!")}
       await hurtBoss(dmg)}else await say(`${tot} against AC ${B.ac}. The spell fizzled!`);
     logLine(`Real skill: ${s[8]}.`,"real");
   }else if(a.kind==="item"){
-    if(a.it==="coffee"){B.bag.coffee--;const h=dice(2,4)+4;B.php=Math.min(HP,B.php+h);await say(`${UP("Joel")} drinks a COFFEE FLASK.`);drawInfo();await say(`Focus restored: +${h} HP.`)}
-    else{B.bag.snap--;B.php=HP;await say(`${UP("Joel")} restores from SNAPSHOT.`);drawInfo();await say("HP rolled back to full. Backups pay off!")}
+    if(a.it==="coffee"){B.bag.coffee--;const h=dice(2,4)+4;B.php=Math.min(HP,B.php+h);await say(`${UP("Joel")} drinks a COFFEE FLASK.`,350);await fx("coffee");drawInfo();await say(`Focus restored: +${h} HP.`)}
+    else{B.bag.snap--;B.php=HP;await say(`${UP("Joel")} restores from SNAPSHOT.`,350);await fx("snapshot");drawInfo();await say("HP rolled back to full. Backups pay off!")}
   }
   if(B.bhp<=0)return win();
   if(!bossSkips)await bossTurn();
@@ -124,14 +134,14 @@ async function turn(a){
   busy=false;mainMenu();
 }
 async function bossTurn(){
-  const mv=BOSSMOVES[B.i][d(2)-1],r=d(20),tot=r+B.atk;
-  await anim($("esprite"),"lunge-e",350);
-  await say(`${BN()} used ${UP(mv[0])}!`);await say(cap(mv[1])+".",600);
-  if(r===20||(r!==1&&tot>=20)){if(r===20)await say("A critical hit!");await hurtJoel(dice(r===20?2:1,10)+B.atk)}
-  else await say(`${UP("Joel")}'s shield holds! (${tot} against AC 20)`);
+  const k=d(2)-1,mv=BOSSMOVES[B.i][k],r=d(20),tot=r+B.atk,hit=r===20||(r!==1&&tot>=20);
+  await say(`${BN()} used ${UP(mv[0])}!`,350);
+  await Promise.all([anim($("esprite"),"lunge-e",350),fx(M[B.i].id+k)]);await say(cap(mv[1])+".",600);
+  if(hit){if(r===20)await say("A critical hit!");await hurtJoel(dice(r===20?2:1,10)+B.atk)}
+  else{await fx("block");await say(`${UP("Joel")}'s shield holds! (${tot} against AC 20)`)}
 }
 async function win(){
-  B.over=true;beaten.add(B.i);await anim($("esprite"),"faint",650);$("esprite").classList.add("faint");
+  B.over=true;beaten.add(B.i);await Promise.all([anim($("esprite"),"faint",650),fx("faint")]);$("esprite").classList.add("faint");
   await say(`${BN()} was defeated!`);await say(`${UP(M[B.i].z)} is safe. ${UP("Joel")} gained ${50+B.i*25} XP!`);
   FX.sfx("ok");FX.ach("slayer");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
 }
@@ -141,7 +151,7 @@ async function lose(){
 }
 function endMenu(){busy=false;scr.classList.add("over");showMenu("main",[["REMATCH","Fight this boss again",()=>startBattle(B.i)],["NEW FOE","Choose another boss",run]],"The battle is over.")}
 async function run(){if(B&&!B.over){busy=true;await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;idle()}
-function idle(){scr.classList.remove("live","cmd","sub","over");menuEl.hidden=true;menuEl.innerHTML="";$("esprite").innerHTML="";$("psprite").innerHTML="";
+function idle(){BFX.end();clearTimeout(blinkT);scr.classList.remove("live","cmd","sub","over");menuEl.hidden=true;menuEl.innerHTML="";$("esprite").innerHTML="";$("psprite").innerHTML="";
   msgEl.innerHTML='<p>Choose a foe from the list. You fight with the spells Joel has actually learned; each one names its real skill in the battle log.</p>';renderList();
   $("ename").textContent="???";$("elv").textContent="";hpBar("ehp",1,1);$("plv").textContent="Lv"+LV;hpBar("php",1,1);$("phpn").textContent=`${HP}/${HP}`}
 $("bosslist").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b&&!busy)startBattle(+b.dataset.b)});
@@ -197,20 +207,21 @@ const PK=[
 ];
 let FW={on:false};const fwBest=()=>{try{return+(localStorage.getItem("ql-fw")||0)}catch{return 0}};
 function fwStat(){$("fwstat").textContent=`Gate ${"■".repeat(Math.max(0,FW.hp||0))}${"□".repeat(3-Math.max(0,FW.hp||0))} · Score ${FW.score||0} · Best ${fwBest()}`}
-function fwSpawn(){const k=PK[d(PK.length)-1];FW.cur={pk:k[0](),ok:k[1],why:k[2]};FW.x=0;FW.dur=Math.max(2200,5200-FW.score*150);FW.t0=performance.now();
+function fwSpawn(){const k=PK[d(PK.length)-1];FW.cur={pk:k[0](),ok:k[1],why:k[2]};FW.x=0;FW.dur=Math.max(4500,8000-FW.score*200);FW.t0=performance.now();
   $("pkt").textContent=`${FW.cur.pk.p} ${FW.cur.pk.port} · ${FW.cur.pk.src} → ${FW.cur.pk.dst}`;$("pkt").style.left="0%";$("pkt").hidden=false}
 function fwFrame(now){if(!FW.on)return;const f=Math.min(1,(now-FW.t0)/FW.dur);$("pkt").style.left=`calc(${f*100}% - ${f*($("pkt").offsetWidth+26)}px)`;
   if(f>=1)return fwDecide(true,true);FW.raf=requestAnimationFrame(fwFrame)}
 function fwDecide(allow,timeout){if(!FW.on||!FW.cur)return;cancelAnimationFrame(FW.raf);const right=allow===FW.cur.ok;
   if(right){FW.score++;FX.sfx("ok")}else{FW.hp--;FX.sfx("no")}
   $("fwfb").textContent=`${timeout?"It reached the gate unchecked, so it passed. ":""}${right?"Correct":"Wrong"}: ${FW.cur.why}`;
-  fwStat();if(FW.hp<=0)return fwEnd();fwSpawn();FW.raf=requestAnimationFrame(fwFrame)}
+  FW.cur=null;$("pkt").hidden=true;fwStat();if(FW.hp<=0)return fwEnd();
+  FW.to=setTimeout(()=>{if(!FW.on)return;fwSpawn();FW.raf=requestAnimationFrame(fwFrame)},right?1200:2400)}
 function fwEnd(){FW.on=false;$("pkt").hidden=true;const b=fwBest();if(FW.score>b){try{localStorage.setItem("ql-fw",String(FW.score))}catch{}}
   $("fwfb").textContent+=` The gate falls. You held it for ${FW.score} packets.`;if(FW.score>=15)FX.ach("warden");$("fwstart").textContent="Defend again";fwStat();["fwallow","fwdeny"].forEach(i=>$(i).disabled=true)}
-$("fwstart").onclick=()=>{cancelAnimationFrame(FW.raf);FW={on:true,hp:3,score:0};$("fwfb").textContent="";["fwallow","fwdeny"].forEach(i=>$(i).disabled=false);fwStat();fwSpawn();FW.raf=requestAnimationFrame(fwFrame)};
+$("fwstart").onclick=()=>{cancelAnimationFrame(FW.raf);clearTimeout(FW.to);FW={on:true,hp:3,score:0};$("fwfb").textContent="";["fwallow","fwdeny"].forEach(i=>$(i).disabled=false);fwStat();fwSpawn();FW.raf=requestAnimationFrame(fwFrame)};
 $("fwallow").onclick=()=>fwDecide(true,false);$("fwdeny").onclick=()=>fwDecide(false,false);
 document.addEventListener("keydown",e=>{if(!FW.on||tab!=="fw"||/INPUT|TEXTAREA/.test(e.target.tagName||""))return;if(e.key==="a"||e.key==="A"){e.preventDefault();fwDecide(true,false)}if(e.key==="d"||e.key==="D"){e.preventDefault();fwDecide(false,false)}});
 fwStat();
 function stopGames(){if(SG.on){clearInterval(SG.timer);SG.on=false;SG.q=null;$("sgfb").textContent="Paused: start again when you are ready.";$("sgstart").textContent="Start the sixty seconds";sgRender()}
-  if(FW.on){FW.on=false;cancelAnimationFrame(FW.raf);$("pkt").hidden=true;["fwallow","fwdeny"].forEach(i=>$(i).disabled=true);$("fwfb").textContent="The siege paused while you were away.";$("fwstart").textContent="Defend the keep"}}
+  if(FW.on){FW.on=false;cancelAnimationFrame(FW.raf);clearTimeout(FW.to);$("pkt").hidden=true;["fwallow","fwdeny"].forEach(i=>$(i).disabled=true);$("fwfb").textContent="The siege paused while you were away.";$("fwstart").textContent="Defend the keep"}}
 }

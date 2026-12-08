@@ -34,6 +34,9 @@ $("abar").innerHTML=NAV.map((n,i)=>`<a href="#${n[0]}" title="${n[1]} (key ${i+1
 
 /* ===== overworld map: drawn on a small canvas, scaled up with crisp pixels ===== */
 let sel=curI;const VIS=new Set();const fig=$("fig"),cv=$("cv"),locs=$("locs");
+const mh=document.createElement("div");mh.className="mhero";mh.setAttribute("aria-hidden","true");fig.append(mh);
+const HF={stand:pxsvg(SPR.hero,3),walk:pxsvg(SPR.heroWalk,3)};let MP=[],mapGW=0,hp=null,hw=null,hat=curI;
+const rest=i=>{const[x,y]=MP[i];return[x-28<4?x+10:x-28,y-10]},restFace=i=>MP[i][0]-28<4,road=i=>{const[x,y]=MP[i];return[x-9,y-9]};
 const put=(ctx,rows,x,y,over)=>rows.forEach((row,j)=>[...row].forEach((c,i)=>{const col=(over&&over[c])||PAL[c];if(c!=="."&&col){ctx.fillStyle=col;ctx.fillRect(x+i,y+j,1,1)}}));
 const KEEPCOL={cleared:{W:"#ecdcb4",w:"#b8955a"},current:{W:"#c6ebb0",w:"#7fae6a"},locked:{W:"#b9b09a",w:"#8f8670"}};
 function draw(){
@@ -69,17 +72,33 @@ function draw(){
     if(m.st==="cleared")put(ctx,SPR.flag,kx+12,ky-6);
     if(m.st==="locked"){ctx.fillStyle="#fbf4e2";for(let yy=ky+2;yy<ky+16;yy++)for(let xx=kx-3;xx<kx+19;xx++)if((xx+yy)%2===0&&rnd()<.55)ctx.fillRect(xx,yy,1,1)}
     if(i===sel){ctx.fillStyle="#d4a944";for(let xx=kx-3;xx<kx+19;xx++)if(xx%2===0){ctx.fillRect(xx,ky+16,1,1)}}});
-  const[hx,hy]=P[curI];put(ctx,SPR.hero,hx-28<4?hx+10:hx-28,hy-10);
+  const[hx,hy]=P[curI];MP=P;heroPlace(gw!==mapGW);mapGW=gw;
   /* labels and click targets */
   const bw=Math.min(cw*S*.95,150);
   locs.innerHTML=M.map((m,i)=>{const[x,y]=P[i];return`<button type="button" class="loc" data-i="${i}" aria-pressed="${i===sel}" aria-label="${esc(m.z)}, ${esc(m.c)}: ${ST[m.st]}" style="left:${x*S-bw/2}px;top:${(y-9)*S}px;width:${bw}px;height:${17*S+28}px"><span>${esc(m.s)}</span></button>`}).join("")+(M.some(m=>m.st==="current")?`<span class="bang" style="left:${hx*S-8}px;top:${(hy-7)*S-44}px">!</span>`:"");
 }
 const mapObs=new ResizeObserver(draw);mapObs.observe(fig);
+/* Joel walks the road to whichever keep is chosen */
+function heroPlace(resized){if(!hw||resized){if(hw){cancelAnimationFrame(hw.raf);hw=null}heroAt(rest(hat),restFace(hat));mh.innerHTML=HF.stand}}
+function heroAt(p,left){hp=p;mh.style.transform=`translate(${Math.round(p[0])*3}px,${Math.round(p[1])*3}px)`;mh.classList.toggle("left",!!left)}
+function walkTo(b){
+  if(!MP.length)return;if(reduce||!hp){if(hw)cancelAnimationFrame(hw.raf);hw=null;hat=b;heroAt(rest(b),restFace(b));mh.innerHTML=HF.stand;return}
+  if(!hw&&b===hat){heroAt(rest(b),restFace(b));return}
+  let from=hat;if(hw){cancelAnimationFrame(hw.raf);const nx=hw.pts.slice(hw.seg+1).find(q=>q.k!=null);from=nx?nx.k:hw.to}
+  const pts=[{p:hp.slice()}];if(!hw)pts.push({p:road(hat),k:hat});const dir=b>=from?1:-1;for(let k=from;k!==b+dir;k+=dir)pts.push({p:road(k),k});pts.push({p:rest(b)});
+  const P2=pts.filter((q,i)=>i===0||Math.hypot(q.p[0]-pts[i-1].p[0],q.p[1]-pts[i-1].p[1])>.5);const lens=P2.slice(1).map((q,i)=>Math.hypot(q.p[0]-P2[i].p[0],q.p[1]-P2[i].p[1])),tot=lens.reduce((a,c)=>a+c,0);
+  if(tot<1){hat=b;heroAt(rest(b),restFace(b));return}
+  const v=Math.max(.06,tot/2200),t0=performance.now();hw={pts:P2,seg:0,to:b,raf:0};mh.classList.add("walking");
+  const step=now=>{let dist=(now-t0)*v,i=0;while(i<lens.length-1&&dist>lens[i]){dist-=lens[i];i++}hw.seg=i;
+    if(i>=lens.length-1&&dist>=lens[i]){hw=null;hat=b;mh.classList.remove("walking");mh.innerHTML=HF.stand;heroAt(rest(b),restFace(b));return}
+    const a=P2[i].p,c=P2[i+1].p,f=Math.min(1,dist/lens[i]),dx=c[0]-a[0];heroAt([a[0]+dx*f,a[1]+(c[1]-a[1])*f],Math.abs(dx)>.5?dx<0:mh.classList.contains("left"));
+    mh.innerHTML=Math.floor((now-t0)/140)%2?HF.walk:HF.stand;hw.raf=requestAnimationFrame(step)};
+  hw.raf=requestAnimationFrame(step)}
 locs.addEventListener("click",e=>{const b=e.target.closest(".loc");if(b)select(+b.dataset.i,true)});
 locs.addEventListener("keydown",e=>{const f=e.target.closest(".loc"),at=f?+f.dataset.i:sel;if(e.key==="ArrowRight"){e.preventDefault();select(at+1,true)}if(e.key==="ArrowLeft"){e.preventDefault();select(at-1,true)}});
 
 function select(i,focus){
-  sel=(i+M.length)%M.length;const m=M[sel],done=m.st==="cleared",lock=m.st==="locked";draw();
+  sel=(i+M.length)%M.length;const m=M[sel],done=m.st==="cleared",lock=m.st==="locked";draw();walkTo(sel);
   VIS.add(sel);if(VIS.size===M.length)FX.ach("explorer");
   if(focus){const b=locs.querySelector(`[data-i="${sel}"]`);b&&b.focus()}
   const learned=SP.filter(s=>s[9]===sel).map(s=>`<a href="#spells" data-sp="${esc(s[0])}">${esc(s[0])}</a>`).join(" · ");

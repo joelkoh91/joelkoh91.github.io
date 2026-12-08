@@ -43,7 +43,7 @@ Write-ups live in [`scrolls/`](scrolls/) as Markdown. To add a new one:
 
 ## How it's built
 
-Plain HTML, CSS and JavaScript, with no framework and no build step. GitHub Pages serves `index.html` as-is and builds only the scrolls with Jekyll. The pixel art is drawn in code: map sprites on a low-resolution canvas scaled up with crisp pixels, and UI sprites as SVG. The fonts are self-hosted (Jacquarda Bastarda 9, Pixelify Sans, VT323, all under the SIL Open Font License).
+Plain HTML, CSS and JavaScript, with no framework and no build step. GitHub Pages serves `index.html` as-is and builds only the scrolls with Jekyll. The pixel art is drawn in code: map sprites on a low-resolution canvas scaled up with crisp pixels, and UI sprites as SVG. The fonts are self-hosted (Jacquarda Bastarda 9, Pixelify Sans, VT323, and Press Start 2P for digits, all under the SIL Open Font License).
 
 ```
 index.html          the page
@@ -52,6 +52,7 @@ data/quests.js      everything you edit: modules, skills, spells, encounters, co
 js/sprites.js       pixel art and the 9-slice window frames
 js/fx.js            achievements, sound, Singapore day and night
 js/app.js           map, quest log, character sheet, spellbook, skill checks
+js/bfx.js           battle effects for every spell, item and boss move
 js/games.js         boss battles, Subnet Sigils, Firewall Keep
 js/ios.js           the simulated Cisco IOS router and switch
 js/terminal.js      the retro shell
