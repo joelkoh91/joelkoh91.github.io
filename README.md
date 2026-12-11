@@ -17,10 +17,10 @@
 A 16-bit fantasy chronicle of the training. Each module is a keep on a pixel-art map, each skill is a cleric's spell, and the character sheet is worked out from the modules actually completed.
 
 - **Realm map:** 11 modules as keeps, each in its own colours and flying a banner for its topic (a penguin for Linux, a tick for Compliance, a cloud for Cloud), with a day and night cycle that follows Singapore time.
-- **Character sheet:** D&D 5e layout. Scores, skills and spell slots are calculated from progress, never typed in.
-- **Spellbook:** every technical skill written as a cleric spell, with the real tool as its "arcane focus".
+- **Character sheet:** D&D 5e layout for a level 10 cleric. Ability scores and skills are calculated from the modules completed, never typed in; progress shows as realms cleared.
+- **Spellbook:** every technical skill written as a cleric spell, with the real tool as its "arcane focus". Each card says what the spell does in battle, or marks it as utility magic used outside battle.
 - **Skill checks:** d20 rolls against real operations scenarios, showing the odds.
-- **Training grounds:** boss battles fought with the learned spells, a 60-second subnetting challenge, and a firewall-rule defence game.
+- **Training grounds:** boss battles fought with the learned spells under D&D 5e rules (attack rolls against AC, saving throws, concentration, spell slots, Divine Intervention), balanced so a thoughtful player wins most fights and the later bosses push back, a 60-second subnetting challenge, and a firewall-rule defence game.
 - **Terminal:** press `~` for a retro shell (`help`, `whoami`, `neofetch`, `cat cv.txt`, `ping joel`).
 - **Cisco lab:** in the terminal, `lab` shows a router and switch topology with 11 challenges (`lab 3` for hints, `lab rogue` to plug in a rogue laptop). `ssh R1` or `ssh SW1` opens a simulated IOS CLI with abbreviations, `?` help, Tab completion, `show` filters and pings that really travel the model. A teaching lab, not real IOS.
 - **CCNA cheat sheet:** free, unofficial CCNA 200-301 v1.1 study notes at [/ccna-cheat-sheet/](https://joelkoh91.github.io/ccna-cheat-sheet/), built by Jekyll from [`ccna-cheat-sheet.md`](ccna-cheat-sheet.md) with its own plain study layout ([`_layouts/guide.html`](_layouts/guide.html)), separate from the pixel-art theme. Recall answers are click-to-reveal, a contents sidebar follows your place, and printing shows every answer.
@@ -33,7 +33,7 @@ Everything lives in [`data/quests.js`](data/quests.js).
 1. Change a module's `st` to `"cleared"`, `"current"` or `"locked"`.
 2. Commit with a message worth reading, such as `Clear Operating Systems: processes, memory, hooking`. It appears in the site's Adventure log.
 
-The level, XP, ability scores, skills, spells, bosses and skill-check odds all update from that one change.
+The realm count, ability scores, skills, spells, bosses and skill-check odds all update from that one change. Joel's level is fixed at 10.
 
 A keep's colours and banner are set in `REALMS` at the end of [`js/sprites.js`](js/sprites.js), keyed by the module's `id`. A new module without an entry there gets plain stone walls and a red banner until you add one.
 
@@ -66,6 +66,9 @@ js/sprites.js       pixel art, the 9-slice window frames, and each realm's colou
 js/fx.js            achievements, sound, Singapore day and night
 js/music.js         original chiptune scores, rendered in the browser into seamless loops
 js/app.js           map, quest log, character sheet, spellbook, skill checks
+js/rules.js         boss battle rules (D&D 5e, level 10 cleric): what each spell does, boss stats, boss turns
+tools/sim_battles.js plays thousands of battles to check the balance: node tools/sim_battles.js
+js/hearth.js        the animated tavern fireplace
 js/bfx.js           battle effects for every spell, item and boss move
 assets/sfx/         38 8-bit sound effects, made by tools/make_sfx.py
 tools/make_sfx.py   rebuilds the sounds from scratch (needs numpy and ffmpeg)

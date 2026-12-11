@@ -2,7 +2,6 @@
 "use strict";
 {
 const d=n=>1+Math.floor(Math.random()*n);
-const dice=(k,n)=>{let t=0;for(let i=0;i<k;i++)t+=d(n);return t};
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 const reduceM=matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -16,7 +15,7 @@ showTab("battle");
 const BCOL=[["#7c8a4a","#59652f"],["#4a8a6a","#2f6549"],["#5a6fb0","#3b4f8c"],["#8a5aa8","#663d82"],["#a8794a","#83582f"],["#4a9aa8","#2f7683"],["#a84a4a","#832f2f"],["#b0a04a","#8c7c2f"],["#6a6a7a","#4a4a5a"],["#a86a2a","#834a12"],["#3a7ab0","#1f568c"]];
 const reach=()=>M.map((m,i)=>i).filter(i=>M[i].st!=="locked");
 const known=()=>SP.filter(s=>s[1]<=SLOTS.length&&s[9]>=0&&M[s[9]].st!=="locked");
-const atkBonus=()=>PB+MOD("WIS");
+const battleSpells=()=>known().filter(s=>RULES.BATTLE[RULES.short(s[0])]);
 const beaten=new Set();let B=null,busy=false,menu=null,cur=0,skip=null;
 const scr=$("bscreen"),msgEl=$("bmsg"),menuEl=$("bmenu");
 const UP=t=>t.toUpperCase();
@@ -27,7 +26,8 @@ let blinkT=0;
 function blinkLoop(){clearTimeout(blinkT);if(reduceM)return;blinkT=setTimeout(()=>{const e=$("esprite");if(B&&!B.over&&e.querySelector(".eyes")){e.classList.add("shut");setTimeout(()=>e.classList.remove("shut"),150)}if(B&&!B.over)blinkLoop()},2200+Math.random()*2600)}
 const fx=(name)=>{const p=BFX.play(name);skip=()=>BFX.end();return p};
 const pose=on=>$("psprite").classList.toggle("casting",on);
-const BN=()=>UP(M[B.i].boss.replace(/^the /,"").replace(/ \(.*\)$/,""));
+const bname=i=>UP(M[i].boss.replace(/^the /,"").replace(/ \(.*\)$/,""));
+const BN=()=>bname(B.i);
 const wait=ms=>new Promise(r=>{const t=setTimeout(r,reduceM?Math.min(ms,150):ms);skip=()=>{clearTimeout(t);r()}});
 const logLine=(t,cls)=>{const li=document.createElement("li");li.textContent=t;if(cls)li.className=cls;$("blog").prepend(li);while($("blog").children.length>40)$("blog").lastChild.remove()};
 async function say(t,hold){
@@ -41,26 +41,20 @@ async function say(t,hold){
 const anim=async(el,cls,ms)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(ms);el.classList.remove(cls)};
 function hpBar(id,v,max){const el=$(id),r=v/max;el.style.width=(r*100)+"%";el.className=r>.5?"":r>.2?"mid":"low"}
 function drawInfo(){
-  $("ename").textContent=BN();$("elv").textContent="Lv"+(4+B.i);hpBar("ehp",B.bhp,B.bmax);
-  $("plv").textContent="Lv"+LV;hpBar("php",B.php,HP);$("phpn").textContent=`${B.php}/${HP}`;
+  $("ename").textContent=BN();$("elv").textContent="Lv"+B.b.lv;hpBar("ehp",B.bhp,B.b.hp);
+  $("plv").textContent="Lv"+LV;hpBar("php",B.j.hp,B.j.max);$("phpn").textContent=`${B.j.hp}/${B.j.max}`;
+  const st=[];if(B.j.conc)st.push(RULES.short(B.j.conc));if(B.j.ward)st.push("Death Ward");if(B.j.plan)st.push("Contingency");if(B.j.adv)st.push("Advantage");
+  $("pstat").textContent=st.join(" · ");
 }
+const bossLv=i=>RULES.boss(i,M[i].id,M[i].bm).lv;
 function renderList(){
-  $("bosslist").innerHTML=`<p class="lab" style="margin:0 0 4px;color:var(--gold2)">Choose your foe</p>`+reach().map(i=>`<button type="button" data-b="${i}" aria-pressed="${!!B&&B.i===i}"><span>${esc(cap(M[i].boss))}</span><small>${esc(M[i].z)} · Lv${4+i}${beaten.has(i)?" · defeated":""}</small></button>`).join("")+
+  $("bosslist").innerHTML=`<p class="lab" style="margin:0 0 4px;color:var(--gold2)">Choose your foe</p>`+reach().map(i=>`<button type="button" data-b="${i}" aria-pressed="${!!B&&B.i===i}"><span>${esc(cap(M[i].boss))}</span><small>${esc(M[i].z)} · Lv${bossLv(i)}${beaten.has(i)?" · defeated":""}</small></button>`).join("")+
     `<p class="k" style="margin:6px 0 0">Bosses of realms still in fog cannot be reached yet.</p>`;
 }
 /* menus: each item is [label, info, action, disabled] */
+const opts=g=>RULES.actions(B,battleSpells()).filter(a=>a[4]===g).map(a=>[a[1],a[2]+(a[5]&&a[5][9]===B.i?" · strong here!":"")+(a[5]?` · real skill: ${a[5][8]}`:""),()=>turn(a[0],a[5]),a[3]]);
 function mainMenu(){
-  showMenu("main",[["FIGHT","Morningstar, cantrips and Channel Divinity",fightMenu],["SPELLS","Spells that use slots",spellMenu],["BAG","Coffee and snapshots",bagMenu],["RUN","Retreat to choose another foe",run]],`What will ${UP("Joel")} do?`)}
-function fightMenu(){
-  const items=[["Morningstar",`Weapon · hit ${sgn(PB+MOD("STR"))} · 1d8${sgn(MOD("STR"))}`,()=>turn({kind:"weapon"})],
-    ["Turn Undead",`Channel Divinity · uses ${B.cd}/2 · WIS save DC ${8+PB+MOD("WIS")}`,()=>turn({kind:"cd"}),B.cd<1]];
-  known().filter(s=>s[1]===0).forEach(s=>items.push([s[0].split(":")[0],`Cantrip · ${s[2]} · real skill: ${s[8]}${s[9]===B.i?" · strong here!":""}`,()=>turn({kind:"spell",s})]));
-  showMenu("sub",items)}
-function spellMenu(){
-  const L=ORD;
-  showMenu("sub",known().filter(s=>s[1]>0).map(s=>[s[0].split(":")[0],`${L[s[1]]}-level ${s[2].toLowerCase()} · slots ${B.slots[s[1]]}/${SLOTS[s[1]-1]} · real skill: ${s[8]}${s[9]===B.i?" · strong here!":""}`,()=>turn({kind:"spell",s}),B.slots[s[1]]<1]))}
-function bagMenu(){
-  showMenu("sub",[["Coffee Flask",`Restores 2d4+4 HP · ${B.bag.coffee} left`,()=>turn({kind:"item",it:"coffee"}),B.bag.coffee<1],["Snapshot Restore",`Rolls HP back to full · ${B.bag.snap} left`,()=>turn({kind:"item",it:"snap"}),B.bag.snap<1]])}
+  showMenu("main",[["FIGHT","Morningstar, cantrip and Channel Divinity",()=>showMenu("sub",opts("fight"))],["SPELLS","Spells that use slots",()=>showMenu("sub",opts("spell"))],["BAG","Coffee and snapshots",()=>showMenu("sub",opts("bag"))],["RUN","Retreat to choose another foe",run]],`What will ${UP("Joel")} do?`)}
 function showMenu(kind,items,prompt){
   menu={kind,items};cur=Math.max(0,items.findIndex(x=>!x[3]));
   scr.classList.toggle("cmd",kind==="main");scr.classList.toggle("sub",kind==="sub");
@@ -87,8 +81,9 @@ scr.addEventListener("keydown",e=>{
   if(["Escape","x","X","Backspace"].includes(e.key)&&menu.kind==="sub"){e.preventDefault();e.stopPropagation();mainMenu()}
 });
 async function startBattle(i){
-  if(busy)return;busy=true;const hp=22+i*5;
-  B={i,bhp:hp,bmax:hp,ac:11+Math.floor(i/2),atk:5+Math.floor(i/2),php:HP,slots:[0,...SLOTS],cd:2,bag:{coffee:3,snap:1},over:false};
+  if(busy)return;busy=true;
+  const J=RULES.joel({hp:HP,pb:PB,mod:{STR:MOD("STR"),DEX:MOD("DEX"),CON:MOD("CON"),INT:MOD("INT"),WIS:MOD("WIS"),CHA:MOD("CHA")},slots:SLOTS});
+  B=RULES.start(i,M[i].id,M[i].bm,J);B.i=i;
   renderList();const [c1,c2]=BCOL[i%BCOL.length];
   const bs=SPR.boss[M[i].id];const id=M[i].id,shut={};if(bs)[...(EYES[id]||"")].forEach(k=>{shut[k]=bs.p.k});
   $("esprite").innerHTML=`<div class="sw">${bs?pxsvg(bs.r,6,bs.p)+(EYES[id]?pxsvg(bs.r,6,{...bs.p,...shut}).replace('class="pxi"','class="pxi eyes"'):""):pxsvg(SPR.beast,6,{M:c1,m:c2})}</div>`;
@@ -98,55 +93,47 @@ async function startBattle(i){
   await anim(scr,"wipe",500);$("esprite").classList.add("enter-e");$("psprite").classList.add("enter-p");await wait(650);
   $("esprite").classList.remove("enter-e");$("psprite").classList.remove("enter-p");
   await say(`${BN()} blocks the road to ${UP(M[i].z)}!`);
-  await say(`Skills learned in ${M[i].z} hit it hardest.`,900);
+  const sk=battleSpells().filter(s=>s[9]===i).map(s=>RULES.short(s[0]));
+  await say(sk.length?`It has no answer to ${sk.join(" or ")}, learned in ${M[i].z}.`:B.b.undead?"It is undead: Turn Undead will work on it.":"Damage spells, wards and healing will win this. The morningstar alone will not.",900);
   busy=false;mainMenu();
 }
-async function hurtBoss(dmg){B.bhp=Math.max(0,B.bhp-dmg);FX.sfx("hit");BFX.num("esprite",dmg,"#fff");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.bmax);await wait(450)}
-async function hurtJoel(dmg){if(dmg>0)B.hurt=true;B.php=Math.max(0,B.php-dmg);FX.sfx("hit");BFX.num("psprite",dmg,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(450)}
-/* Spell Weaver: schools cast in battle are remembered in this browser */
+/* play back the events the rules produced */
 function weave(sch){let w={};try{w=JSON.parse(localStorage.getItem("ql-weave")||"{}")||{}}catch{w={}}w[sch]=1;try{localStorage.setItem("ql-weave",JSON.stringify(w))}catch{}
-  if(known().every(s=>w[s[2]]))FX.ach("weaver")}
-async function turn(a){
-  if(busy||!B||B.over)return;busy=true;let bossSkips=false;menuEl.hidden=true;scr.classList.remove("cmd","sub");menu=null;
-  if(a.kind==="weapon"){
-    const r=d(20),tot=r+PB+MOD("STR"),hit=r===20||(r!==1&&tot>=B.ac);
-    await say(`${UP("Joel")} swings the MORNINGSTAR!`,350);
-    const lg=anim($("psprite"),"lunge-p",350);
-    if(hit){await Promise.all([lg,fx("swing")]);if(r===20){FX.sfx("crit");FX.ach("crit");await say("A critical hit!")}await hurtBoss(dice(r===20?2:1,8)+MOD("STR"))}else{await Promise.all([lg,fx("fizzle")]);await say(`${tot} against AC ${B.ac}. It missed!`)}
-  }else if(a.kind==="cd"){
-    B.cd--;await say(`${UP("Joel")} raises the holy symbol: TURN UNDEAD!`,350);pose(true);await fx("turn");pose(false);
-    const save=d(20)+2,dc=8+PB+MOD("WIS");
-    if(save<dc){await say(`${BN()} fails its save and flees in terror!`);await hurtBoss(dice(4,8));bossSkips=true;logLine("Real skill: hunting zombie processes, orphaned VMs and stale accounts.","real")}
-    else await say(`${BN()} resists! (${save} against DC ${dc})`);
-  }else if(a.kind==="spell"){
-    const s=a.s,L=s[1];if(L>0)B.slots[L]--;
-    await say(`${UP("Joel")} casts ${UP(s[0].split(":")[0])}!`,350);
-    const r=d(20),tot=r+atkBonus(),hit=r===20||(r!==1&&tot>=B.ac);
-    pose(true);await anim($("psprite"),"lunge-p",350);await fx(hit?BFX.spell(s):"fizzle");pose(false);
-    weave(s[2]);if(hit){let dmg=dice((L===0?2:L+1)*(r===20?2:1),8);if(r===20){FX.sfx("crit");FX.ach("crit");await say("A critical hit!")}
-      if(s[9]===B.i){dmg*=2;await say("The right tool for the job! Double damage!")}
-      await hurtBoss(dmg)}else await say(`${tot} against AC ${B.ac}. The spell fizzled!`);
-    logLine(`Real skill: ${s[8]}.`,"real");
-  }else if(a.kind==="item"){
-    if(a.it==="coffee"){B.bag.coffee--;const h=dice(2,4)+4;B.php=Math.min(HP,B.php+h);await say(`${UP("Joel")} drinks a COFFEE FLASK.`,350);await fx("coffee");drawInfo();await say(`Focus restored: +${h} HP.`)}
-    else{B.bag.snap--;B.php=HP;await say(`${UP("Joel")} restores from SNAPSHOT.`,350);await fx("snapshot");drawInfo();await say("HP rolled back to full. Backups pay off!")}
+  if(battleSpells().every(s=>w[s[2]]))FX.ach("weaver")}
+const SPK=t=>t.replace(/\bJoel\b/g,"JOEL").replace(/^It\b/,BN()).replace(/^It's\b/,BN()+"'s");
+async function playEv(evs){
+  let posing=false;
+  for(const e of evs){
+    const announce=!!(e.lunge||e.pose);
+    if(e.pose){pose(true);posing=true}
+    if(announce&&e.say)await say(SPK(e.say),350);
+    if(e.lunge==="p")await anim($("psprite"),"lunge-p",350);
+    if(e.fx){const ps=[fx(e.fx)];if(e.lunge==="e")ps.push(anim($("esprite"),"lunge-e",350));await Promise.all(ps);if(posing){pose(false);posing=false}}
+    if(!announce&&e.say)await say(SPK(e.say),e.soft?500:undefined);
+    if(e.crit){FX.sfx("crit");FX.ach("crit")}
+    if(e.hurt==="e"){FX.sfx("hit");BFX.num("esprite",e.n,"#fff");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.b.hp);await wait(400)}
+    if(e.hurt==="p"){FX.sfx("hit");BFX.num("psprite",e.n,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(400)}
+    if(e.heal){FX.sfx("heal");drawInfo()}
+    if(e.real)logLine("Real skill: "+e.real,"real");
+    if(e.weave)weave(e.weave);
+    drawInfo();
   }
-  if(B.bhp<=0)return win();
-  if(!bossSkips)await bossTurn();
-  if(B.php<=0)return lose();
-  busy=false;mainMenu();
+  if(posing)pose(false);
 }
-async function bossTurn(){
-  const k=d(2)-1,mv=BOSSMOVES[B.i][k],r=d(20),tot=r+B.atk,hit=r===20||(r!==1&&tot>=20);
-  await say(`${BN()} used ${UP(mv[0])}!`,350);
-  await Promise.all([anim($("esprite"),"lunge-e",350),fx(M[B.i].id+k)]);await say(cap(mv[1])+".",600);
-  if(hit){if(r===20)await say("A critical hit!");await hurtJoel(dice(r===20?2:1,10)+B.atk)}
-  else{await fx("block");await say(`${UP("Joel")}'s shield holds! (${tot} against AC 20)`)}
+async function turn(id,spell){
+  if(busy||!B||B.over)return;busy=true;menuEl.hidden=true;scr.classList.remove("cmd","sub");menu=null;
+  await playEv(RULES.act(B,id,spell));
+  if(B.bhp<=0)return win();
+  await playEv(RULES.bossTurn(B));
+  if(B.j.hp<B.j.max/2)B.low=true;
+  if(B.bhp<=0)return win();
+  if(B.j.hp<=0)return lose();
+  busy=false;mainMenu();
 }
 async function win(){
   B.over=true;beaten.add(B.i);await Promise.all([anim($("esprite"),"faint",650),fx("faint")]);$("esprite").classList.add("faint");
-  await say(`${BN()} was defeated!`);await say(`${UP(M[B.i].z)} is safe. ${UP("Joel")} gained ${50+B.i*25} XP!`);
-  FX.sfx("victory");setTimeout(()=>{if(!B||B.over)MUSIC.scene("map")},2200);FX.ach("slayer");if(!B.hurt)FX.ach("flawless");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
+  await say(`${BN()} was defeated!`);await say(`${UP(M[B.i].z)} is safe.`);
+  FX.sfx("victory");setTimeout(()=>{if(!B||B.over)MUSIC.scene("map")},2200);FX.ach("slayer");if(!B.low)FX.ach("flawless");if(reach().every(i=>beaten.has(i)))FX.ach("archmage");renderList();endMenu();
 }
 async function lose(){
   B.over=true;$("psprite").classList.add("faint");FX.sfx("defeat");setTimeout(()=>{if(!B||B.over)MUSIC.scene("map")},1800);await say(`${UP("Joel")} falls to one knee!`);
@@ -155,8 +142,8 @@ async function lose(){
 function endMenu(){busy=false;scr.classList.add("over");showMenu("main",[["REMATCH","Fight this boss again",()=>startBattle(B.i)],["NEW FOE","Choose another boss",run]],"The battle is over.")}
 async function run(){if(B&&!B.over){busy=true;FX.sfx("flee");await say(`${UP("Joel")} retreats to the keep to prepare.`,600)}busy=false;B=null;menu=null;MUSIC.scene("map");idle()}
 function idle(){BFX.end();clearTimeout(blinkT);scr.classList.remove("live","cmd","sub","over");menuEl.hidden=true;menuEl.innerHTML="";$("esprite").innerHTML="";$("psprite").innerHTML="";
-  msgEl.innerHTML='<p>Choose a foe from the list. You fight with the spells Joel has actually learned; each one names its real skill in the battle log.</p>';renderList();
-  $("ename").textContent="???";$("elv").textContent="";hpBar("ehp",1,1);$("plv").textContent="Lv"+LV;hpBar("php",1,1);$("phpn").textContent=`${HP}/${HP}`}
+  msgEl.innerHTML='<p>Choose a foe from the list. You fight as a level 10 cleric with the spells Joel has actually learned; each one names its real skill in the battle log.</p>';renderList();
+  $("ename").textContent="???";$("elv").textContent="";hpBar("ehp",1,1);$("plv").textContent="Lv"+LV;hpBar("php",1,1);$("phpn").textContent=`${HP}/${HP}`;$("pstat").textContent=""}
 $("bosslist").addEventListener("click",e=>{const b=e.target.closest("button[data-b]");if(b&&!busy)startBattle(+b.dataset.b)});
 idle();
 

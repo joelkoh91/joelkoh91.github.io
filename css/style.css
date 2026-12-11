@@ -138,7 +138,9 @@ a{color:var(--gold2)}
 .diebox{position:relative;width:168px;height:168px;cursor:pointer;transition:transform .8s steps(8)}
 .diebox canvas{width:100%;height:100%;image-rendering:pixelated}
 .diebox b::before{content:attr(data-n)}
-.diebox b{position:absolute;inset:0;display:grid;place-items:center;padding-top:22px;font:700 34px "Pixelify Sans",monospace;color:#fff3c4;text-shadow:3px 3px 0 #000}
+/* the number sits on the centre of the big front face; size and offset follow the die's size */
+.diebox{container-type:inline-size}
+.diebox b{position:absolute;inset:0;display:grid;place-items:center;padding-top:11%;font:700 17cqw/1 "Pixelify Sans",monospace;color:#fff3c4;text-shadow:.12em .12em 0 #000}
 .math{font-size:21px}
 .math .big{font:700 clamp(24px,3vw,32px) "Pixelify Sans",monospace;display:block;margin:4px 0}
 .ok{color:var(--em)}.no{color:#ff8a7a}
@@ -165,6 +167,8 @@ a{color:var(--gold2)}
 .ban .lt{color:#f0d9b0}
 .tav{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:22px;align-items:start}
 .tav ul{list-style:none;padding:0;margin:10px 0 0}
+.hearth{padding:0;margin-bottom:14px;line-height:0;overflow:hidden;background:#221b14;display:flex;justify-content:center}
+.hearth canvas{display:block;height:clamp(120px,22vh,200px);width:auto;max-width:100%;aspect-ratio:128/86;image-rendering:pixelated}
 .tav li{padding:8px 0;border-bottom:3px dotted #6d5a33}
 .b88{width:88px;height:31px;background:#7c1414;box-shadow:inset 0 0 0 2px var(--gold);display:grid;place-items:center;font:700 9px/1.1 "Pixelify Sans",monospace;color:var(--gold2);text-align:center;image-rendering:pixelated}
 footer{padding:28px max(4vw,16px) 44px;text-align:center;color:var(--dim)}
@@ -291,7 +295,8 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .hpb2{position:relative;flex:1;height:9px;background:#4a4a4a;box-shadow:0 0 0 2px #1a1a1a}
 .hpb2 i{position:absolute;inset:0 auto 0 0;width:100%;background:#3cc45a;transition:width .6s steps(12)}
 .hpb2 i.mid{background:#f0c020}.hpb2 i.low{background:#e03c28}
-.hpn{text-align:right;margin-top:3px}
+.hpn{display:flex;justify-content:space-between;gap:8px;margin-top:3px}
+.pst{font-size:.78em;color:#2f6549;max-width:14em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bscreen:not(.live) .ebox{opacity:.45}
 .bbottom{display:grid;grid-template-columns:minmax(0,1fr);gap:0;background:#2b2b3b;padding:6px;min-height:8.4em}
 .bscreen.cmd .bbottom{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
@@ -421,3 +426,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .qtitle{display:flex;align-items:center;gap:10px}
 .qflag{flex:none;line-height:0;box-shadow:0 0 0 2px var(--ink)}
 .qflag svg{display:block}
+
+.sp .use{margin:6px 0 0;font-size:.95em;border-top:2px dashed rgba(60,40,20,.35);padding-top:5px}
+.sp .use.off{opacity:.8;font-style:italic}

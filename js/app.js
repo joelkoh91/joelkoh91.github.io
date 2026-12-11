@@ -9,9 +9,10 @@ const sgn=n=>(n>=0?"+":"")+n;
 /* ===== derived numbers ===== */
 const cleared=M.filter(m=>m.st==="cleared").length;
 const curI=Math.max(M.findIndex(m=>m.st==="current"),cleared-1);
-const LV=Math.max(1,cleared),PB=2+Math.floor((LV-1)/4);
-/* cleric spell slots by level, 1st to 6th */
-const SLOTS=[[2],[3],[4,2],[4,3],[4,3,2],[4,3,3],[4,3,3,1],[4,3,3,2],[4,3,3,3,1],[4,3,3,3,2],[4,3,3,3,2,1],[4,3,3,3,2,1]][Math.min(LV,12)-1];
+/* Joel is a level 10 cleric: the level is fixed, and progress shows as realms cleared */
+const LV=10,PB=2+Math.floor((LV-1)/4);
+/* level 10 cleric spell slots, 1st to 5th */
+const SLOTS=[4,3,3,3,2];
 const ORD=["","1st","2nd","3rd","4th","5th","6th"];
 const CCNA=(()=>{const c=CONFIG.ccna||{},today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Singapore"}).format(new Date()),days=c.date?Math.round((Date.parse(c.date)-Date.parse(today))/864e5):null,nice=c.date?new Date(c.date+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}):"";return{passed:c.result==="passed",days,nice}})();
 const CPM=CONFIG.cpmai?` (target ${CONFIG.cpmai})`:"";
@@ -29,7 +30,7 @@ $("lvbadge").textContent=LV;
 $("clsline").textContent=`Level ${LV} Cleric of the Bastion Domain · Background: Guild Strategist`;
 $("hpt").textContent=`HP ${HP} / ${HP}`;
 $("xpf").style.width=`calc(${cleared/M.length*100}% - 6px)`;
-$("xpt").textContent=`XP ${cleared}/${M.length} realms`;
+$("xpt").textContent=`Realms ${cleared}/${M.length}`;
 $("abar").innerHTML=NAV.map((n,i)=>`<a href="#${n[0]}" title="${n[1]} (key ${i+1})"><b>${i+1}</b>${pxsvg(SPR[n[2]],3)}<span>${n[1]}</span></a>`).join("");
 
 /* ===== overworld map: drawn on a small canvas, scaled up with crisp pixels ===== */
@@ -117,7 +118,7 @@ function select(i,focus){
 }
 
 /* ===== character sheet ===== */
-$("meta").innerHTML=[["Class and level",`Cleric ${LV}, Bastion Domain`],["Background","Guild Strategist"],["Player","Joel"],["Race","Human (Singapore)"],["Alignment","Lawful good"],["Experience",`${cleared} of ${M.length} realms`]].map(([a,b])=>`<div><span class="lbl">${a}</span>${b}</div>`).join("");
+$("meta").innerHTML=[["Class and level",`Cleric ${LV}, Bastion Domain`],["Background","Guild Strategist"],["Player","Joel"],["Race","Human (Singapore)"],["Alignment","Lawful good"],["Realms cleared",`${cleared} of ${M.length}`]].map(([a,b])=>`<div><span class="lbl">${a}</span>${b}</div>`).join("");
 $("pb").textContent=sgn(PB);
 $("abil").innerHTML=AB.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false"><span class="an">${n}</span><span class="am">${sgn(MOD(k))}</span><span class="as">${SCORE[k]}</span></button>`).join("");
 $("abil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k,a=AB.find(x=>x[0]===k);
@@ -129,20 +130,22 @@ $("trio").innerHTML=`<div><span class="lbl">Armour class</span><b>20</b><span st
 $("hpbox").innerHTML=`<span class="lbl">Hit points</span><div class="row"><b class="px" style="font-size:24px">${HP}</b><span>maximum · Hit dice ${LV}d8</span></div><div class="row"><span>Death saves: 3 successes (backups tested)</span></div><div class="row"><span>Passive perception ${pp}: notices the blinking amber port</span></div>`;
 {const learned=SP.filter(x=>x[1]<9&&(x[9]===-1||x[9]>=0&&M[x[9]].st==="cleared")),can=learned.filter(x=>x[1]===0).length,dc=8+PB+MOD("WIS"),slots=SLOTS;
 $("cast").innerHTML=`<span class="lbl">Spellcasting (Wisdom)</span><div class="trio" style="margin:6px 0 8px"><div><span class="lbl">Save DC</span><b>${dc}</b></div><div><span class="lbl">Attack</span><b>${sgn(PB+MOD("WIS"))}</b></div><div><span class="lbl">Prepared</span><b>${MOD("WIS")+LV}</b></div></div>
-<div class="row">Spell slots:</div>${slots.map((n,i)=>`<div class="row"><span style="width:3em">${ORD[i+1]}</span>${"<span class=\"dot p\"></span>".repeat(n)}</div>`).join("")}<div class="row">Cantrips known: ${can} · Channel Divinity: 2 per rest</div>`;}
+<div class="row">Spell slots:</div>${slots.map((n,i)=>`<div class="row"><span style="width:3em">${ORD[i+1]}</span>${"<span class=\"dot p\"></span>".repeat(n)}</div>`).join("")}<div class="row">Cantrips known: ${can} · Channel Divinity: 2 per rest</div><div class="row">Divine Strike: +1d8 radiant · Divine Intervention: 10% chance, once a week</div>`;}
 $("skills").innerHTML=SK.map(s=>{const r=skill(s[0]);const cls=r.lvl===2?"e":r.lvl===1?"p":r.lvl===.5?"l":"";return`<div class="row"><span class="dot ${cls}"></span><span class="v">${sgn(r.bonus)}</span><span class="sn">${esc(s[0])}</span><span class="ab3">${s[1]}</span></div>`}).join("");
 
 /* ===== spellbook ===== */
 const spState=i=>i===-1?"cleared":i===-2?"current":M[i].st;
 const SCH=["All","Abjuration","Conjuration","Divination","Enchantment","Evocation","Necromancy","Transmutation","Channel Divinity","Domain feature"],ICON={Abjuration:"abj",Conjuration:"con",Divination:"div",Enchantment:"enc",Evocation:"evo",Necromancy:"nec",Transmutation:"tra","Channel Divinity":"cd","Domain feature":"dom"};let school="All";
 const spLabel=s=>s[2]==="Channel Divinity"?"Channel Divinity, 2 uses per rest":s[2]==="Domain feature"?"Bastion Domain feature":s[1]===0?`${s[2]} cantrip`:`${["","1st","2nd","3rd","4th","5th","6th"][s[1]]}-level ${s[2].toLowerCase()}`;
+const battleUse=s=>{const b=RULES.BATTLE[RULES.short(s[0])];const t=b?b.tip:s[0].startsWith("Turn Undead")?"Undead foes save or cannot act until hurt (uses Channel Divinity)":s[0]==="Contingency Plan"?"The next blow against you does nothing (uses Channel Divinity)":"";
+  return t?`<p class="use"><b>In battle:</b> ${esc(t)}</p>`:s[1]<9?`<p class="use off">Utility magic: used outside battle.</p>`:""};
 function renderSB(){
   $("sbf").innerHTML=SCH.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===school}">${s}</button>`).join("");
   $("sb").innerHTML=SP.filter(s=>school==="All"||s[2]===school).sort((a,b)=>(spState(a[9])==="locked")-(spState(b[9])==="locked")||a[1]-b[1]).map(s=>{
     const st=spState(s[9]),src=s[9]===-1?"Known from earlier campaigns":s[9]===-2?"Being learned now: PMI CPMAI":st==="locked"?`Not yet learned: ${M[s[9]].z}`:st==="current"?`Being learned now: ${M[s[9]].z}`:`Learned in ${M[s[9]].z} (${M[s[9]].c})`;
     return`<article class="page sp ${st}" tabindex="-1" data-n="${esc(s[0])}"><div class="hd">${pxsvg(SPR[ICON[s[2]]],5)}<div><h3>${esc(s[0])}</h3><p class="sch">${spLabel(s)}</p></div></div>
     <dl><dt>Casting time</dt><dd>${esc(s[3])}</dd><dt>Range</dt><dd>${esc(s[4])}</dd><dt>Components</dt><dd>${esc(s[5])}</dd><dt>Duration</dt><dd>${esc(s[6])}</dd><dt>Arcane focus</dt><dd>${esc(s[8])}</dd></dl>
-    <p>${esc(s[7])}</p><p class="src">${esc(src)}</p></article>`}).join("");
+    <p>${esc(s[7])}</p>${battleUse(s)}<p class="src">${esc(src)}</p></article>`}).join("");
 }
 $("sbf").addEventListener("click",e=>{const b=e.target.closest("button");if(b){school=b.dataset.s;renderSB()}});
 $("ql").addEventListener("click",e=>{const a=e.target.closest("a[data-sp]");if(!a)return;school="All";renderSB();const c=[...document.querySelectorAll(".sp")].find(x=>x.dataset.n===a.dataset.sp);if(c){e.preventDefault();c.scrollIntoView({behavior:reduce?"auto":"smooth",block:"center",inline:"center"});c.focus({preventScroll:true})}});
@@ -151,7 +154,7 @@ select(sel);
 
 /* ===== skill check with a pixel d20 ===== */
 (function(){const c=$("dcv").getContext("2d"),N=42,cx=21,cy=21;
-  const hex=[0,1,2,3,4,5].map(i=>[cx+19*Math.cos(Math.PI/3*i-Math.PI/2),cy+19*Math.sin(Math.PI/3*i-Math.PI/2)]),tri=[[cx,cy-9],[cx+10,cy+8],[cx-10,cy+8]];
+  const hex=[0,1,2,3,4,5].map(i=>[cx+19*Math.cos(Math.PI/3*i-Math.PI/2),cy+19*Math.sin(Math.PI/3*i-Math.PI/2)]),tri=[[cx,cy-13],[cx+13,cy+10],[cx-13,cy+10]];
   const inside=(p,poly)=>{let r=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>p[1])!==(yj>p[1])&&p[0]<(xj-xi)*(p[1]-yi)/(yj-yi)+xi)r=!r}return r};
   for(let y=0;y<N;y++)for(let x=0;x<N;x++){const p=[x+.5,y+.5];if(inside(p,hex)){c.fillStyle=inside(p,tri)?"#b32828":(x<cx?"#8f1d1d":"#6e1010");c.fillRect(x,y,1,1)}}
   const line=(a,b,col)=>{let[x0,y0]=a.map(Math.round),[x1,y1]=b.map(Math.round);const dx=Math.abs(x1-x0),dy=-Math.abs(y1-y0),sx=x0<x1?1:-1,sy=y0<y1?1:-1;let er=dx+dy;c.fillStyle=col;for(;;){c.fillRect(x0,y0,1,1);if(x0===x1&&y0===y1)break;const e2=2*er;if(e2>=dy){er+=dy;x0+=sx}if(e2<=dx){er+=dx;y0+=sy}}};

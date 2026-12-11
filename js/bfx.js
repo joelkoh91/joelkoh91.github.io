@@ -77,6 +77,8 @@ const S=(J,E)=>({
   spf:{ms:1000,L:[L.proj({A:J,B:E,c:"#4fd4c4",a:0,b:.6,path:e=>{const k=[[J.x,J.y],[lerp(J.x,E.x,.33),J.y-18],[lerp(J.x,E.x,.66),E.y+14],[E.x,E.y]],s=Math.min(2.999,e*3),i=Math.floor(s),f=s-i;return[lerp(k[i][0],k[i+1][0],f),lerp(k[i][1],k[i+1][1],f)]}}),
     ...[[lerp(J.x,E.x,.33),J.y-18],[lerp(J.x,E.x,.66),E.y+14]].map(([x,y])=>L.ring({P:{x,y},c:"#4fd4c4",a:0,b:.7,r0:2,r1:3})),L.burst({P:E,c:"#4fd4c4",a:.6,b:1})]},
   revive:{ms:1100,L:[...[0,.1,.2].map(a=>L.proj({A:E,B:J,c:"#6de08a",a,b:a+.45,arc:10,trail:4,size:2})),L.rise({P:J,c:"#6de08a",a:.45,b:1}),L.burst({P:E,c:"#2a9a5a",a:0,b:.4,n:10,r:8})]},
+  toll:{ms:1000,L:[L.ring({P:{x:E.x,y:E.y-E.h*.55},c:"#c8ccd4",a:0,b:.6,r0:4,r1:14}),L.ring({P:{x:E.x,y:E.y-E.h*.55},c:"#8a929e",a:.2,b:.8,r0:4,r1:20}),L.text({P:E,s:"END TASK",c:"#dfe4ec",a:.3,b:1,dy:E.h*.7}),L.burst({P:E,c:"#4a4f57",c2:"#c8ccd4",a:.55,b:1,n:16,r:14})]},
+  ward:{ms:1000,L:[L.ring({P:J,c:"#f5c542",a:0,b:.5,r0:28,r1:12,spin:4}),L.ring({P:J,c:"#fff8e6",a:.2,b:.8,r0:6,r1:18,dash:true}),L.rise({P:J,c:"#f5c542",a:.4,b:1,n:8})]},
   glyph:{ms:1000,L:[L.ring({P:{x:E.x,y:E.y+E.h*.45},c:"#e03030",a:0,b:.5,r0:16,r1:16,flat:.3,spin:3}),L.ring({P:{x:E.x,y:E.y+E.h*.45},c:"#f5c542",a:0,b:.5,r0:11,r1:11,flat:.3,spin:-3,dash:true}),L.flash({c:"#e03030",a:.5,b:.75,al:.35}),L.burst({P:E,c:"#e03030",a:.5,b:1,n:24,r:18}),L.text({P:E,s:"DENY",c:"#fff",a:.55,b:1,dy:E.h*.6})]},
   guardians:{ms:1100,L:[L.orbit({P:E,c:"#dff2ff",c2:"#5fd8ff",a:0,b:.85,r0:24,r1:6,n:6,spin:12}),L.burst({P:E,c:"#5fd8ff",a:.75,b:1})]},
   balance:{ms:950,L:[...[-16,0,16].map((d,i)=>L.proj({A:J,B:E,c:"#5fd8ff",a:i*.05,b:.55+i*.05,arc:d})),L.burst({P:E,c:"#5fd8ff",a:.6,b:1})]},
@@ -114,15 +116,15 @@ const S=(J,E)=>({
   "cloud0":{ms:1100,L:[L.proj({A:E,B:J,shape:"drop",a:0,b:.45,arc:18,trail:0}),L.rain({P:J,shape:"drop",n:7,a:.25,b:.9,c:"#5fb0e0"}),L.burst({P:J,c:"#5fb0e0",a:.45,b:.9,n:16})]},
   "cloud1":{ms:1200,L:[0,.25,.5].map(a=>L.ring({P:J,c:"#c0508a",a,b:a+.45,r0:4,r1:20,spin:6})).concat([L.text({P:J,s:"CRASH",c:"#f0a0c8",a:.5,b:1,dy:J.h*.65})])}
 });
-const SPELLFX={"Guidance of the Shell":"guidance","Thaumaturgy: Subnet Sight":"subnet","Spare the Dying Link":"link","Command: Serpent Script":"serpent","Shield of Faith: Group Policy":"policy","Detect Misconfiguration":"detect",
-  "Augury of the Thinking Engine":"augury","Locate Route: Shortest Path First":"spf","Revivify: Backup and Recovery":"revive","Glyph of Warding: Default Deny":"glyph","Spirit Guardians: Intrusion Sight":"guardians",
-  "Freedom of Movement: Load Balance":"balance","Stone Shape: Pocket Realm":"stone","Divination: The Kernel's Weave":"weave","Hallow: Infrastructure as Code":"hallow","Planar Ally: Crates of the Clouds":"crates"};
+const SPELLFX={"Guidance of the Shell":"guidance","Thaumaturgy: Subnet Sight":"subnet","Spare the Dying Link":"link","Command: Serpent Script":"serpent","Shield of Faith: Group Policy":"policy","Toll the Dead: End Task":"toll","Guiding Bolt: Vulnerability Scan":"detect",
+  "Augury of the Thinking Engine":"augury","Locate Route: Shortest Path First":"spf","Cure Wounds: Backup and Recovery":"revive","Glyph of Warding: Default Deny":"glyph","Spirit Guardians: Intrusion Sight":"guardians",
+  "Death Ward: Failover":"ward","Stone Shape: Pocket Realm":"stone","Divination: The Kernel's Weave":"weave","Hallow: Infrastructure as Code":"hallow","Insect Plague: Pod Swarm":"crates"};
 const SCHOOLFX={Divination:"guidance",Transmutation:"stone",Necromancy:"revive",Enchantment:"serpent",Abjuration:"policy",Conjuration:"guardians",Evocation:"hallow"};
 function loop(now){cx.clearRect(0,0,GW,GH);
   for(let i=live.length-1;i>=0;i--){const e=live[i],t=Math.min(1,(now-e.t0)/e.ms);e.L.forEach(f=>f(t));if(t>=1){live.splice(i,1);e.res()}}
   raf=live.length?requestAnimationFrame(loop):0;if(!live.length)cx.clearRect(0,0,GW,GH)}
 /* the sound that goes with each effect (sound plays even when motion is reduced) */
-const SND={swing:"swing",guidance:"holy",subnet:"cast",link:"zap",serpent:"cast",policy:"ice",detect:"zap",augury:"holy",spf:"zap",revive:"heal",glyph:"fire",guardians:"ice",balance:"cast",stone:"roar",weave:"dark",hallow:"holy",crates:"hit",
+const SND={swing:"swing",toll:"dark",ward:"holy",guidance:"holy",subnet:"cast",link:"zap",serpent:"cast",policy:"ice",detect:"zap",augury:"holy",spf:"zap",revive:"heal",glyph:"fire",guardians:"ice",balance:"cast",stone:"roar",weave:"dark",hallow:"holy",crates:"hit",
   turn:"holy",coffee:"heal",snapshot:"heal",block:"block",fizzle:"miss",faint:"faint",
   "net-basics0":"zap","net-basics1":"dark",linux0:"roar",linux1:"buzz",python0:"zap",python1:"swing",windows0:"zap",windows1:"ice",os0:"block",os1:"zap",cisco0:"fire",cisco1:"fire",
   troubleshooting0:"dark",troubleshooting1:"swing",compliance0:"no",compliance1:"roar",enterprise0:"buzz",enterprise1:"buzz",automation0:"dark",automation1:"block",cloud0:"splash",cloud1:"zap"};
