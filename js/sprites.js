@@ -35,7 +35,7 @@ nec:[".KKKKK.","KFFFFFK","KFkFkFK","KFFFFFK",".KFFFK.","..KFK..","......."],
 cd:["...G...",".G.G.G.","..GGG..","GGGYGGG","..GGG..",".G.G.G.","...G..."],
 dom:["KKKKKKK","KBBBBBK","KBGGGBK","KBGGGBK",".KBGBK.","..KBK..","...K..."]
 };
-/* Joel's extra frames: a glowing morningstar for casting, and a stride for walking the map */
+/* Joel's extra frames: a glowing mace for casting, and a stride for walking the map */
 SPR.heroCast=SPR.hero.map((r,j)=>j<5?r.slice(0,13)+r.slice(13).replace(/L/g,"Y").replace(/l/g,"G"):r);
 SPR.heroWalk=SPR.hero.slice(0,14).concat(["......LlKKLl......",".....LlK..KLl.....","....KddK...KddK...","....KKK.....KKK..."]);
 /* boss sprites for the training grounds, keyed by module id: 24x24, each with its own palette */

@@ -12,7 +12,7 @@ const CMDS={
   neofetch:()=>lines([
     "    _____      joel@questlog",
     "   |[=-=]|     -------------",
-    "   |_____|     Class: Cleric "+LV+" (Bastion Domain)",
+    "   |_____|     Class: Cleric "+LV+" ("+DOMAIN.name+" Domain)",
     "  [#]|+|\\*    Background: Guild Strategist",
     "  [#]|_|/|    HP: "+HP+"   AC: 20   Spell DC: "+(8+PB+MOD("WIS")),
     "     | |      Realms: "+M.filter(m=>m.st==="cleared").length+" of "+M.length+" cleared",

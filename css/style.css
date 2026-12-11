@@ -311,6 +311,11 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .menu.main button{font-size:18px}
 .menu button.on::before{content:"\25B6";position:absolute;left:5px;top:50%;transform:translateY(-50%)}
 .menu button:disabled{color:#a09a88}
+.menu .role{font-size:.78em;font-weight:400;color:#5a5446}
+.menu .role.offense{color:#8f1d1d}.menu .role.defense{color:#1f4fa0}.menu .role.utility{color:#4a5a2a}
+.menu button.super,.menu button.super:hover{background:#ffe14a;box-shadow:inset 0 0 0 2px #b8860b}
+.menu button.super .role{color:#3a2a00}
+.menu button.super:disabled{background:#f3e7a6;color:#8a7a4a}
 .menu .back{grid-column:1/-1;color:#6a5a3a}
 .menu.sub{grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content}
 .minfo b{display:block;font:700 15px/1.2 "Pixelify Sans",monospace;margin-bottom:4px}

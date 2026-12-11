@@ -43,7 +43,7 @@ function hpBar(id,v,max){const el=$(id),r=v/max;el.style.width=(r*100)+"%";el.cl
 function drawInfo(){
   $("ename").textContent=BN();$("elv").textContent="Lv"+B.b.lv;hpBar("ehp",B.bhp,B.b.hp);
   $("plv").textContent="Lv"+LV;hpBar("php",B.j.hp,B.j.max);$("phpn").textContent=`${B.j.hp}/${B.j.max}`;
-  const st=[];if(B.j.conc)st.push(RULES.short(B.j.conc));if(B.j.ward)st.push("Death Ward");if(B.j.plan)st.push("Contingency");if(B.j.adv)st.push("Advantage");
+  const st=[];if(B.j.conc)st.push(RULES.short(B.j.conc));if(B.j.ward)st.push(B.j.ward>1?"Death Ward x2":"Death Ward");if(B.j.plan)st.push("Contingency");if(B.j.adv)st.push("Advantage");
   $("pstat").textContent=st.join(" · ");
 }
 const bossLv=i=>RULES.boss(i,M[i].id,M[i].bm).lv;
@@ -52,9 +52,10 @@ function renderList(){
     `<p class="k" style="margin:6px 0 0">Bosses of realms still in fog cannot be reached yet.</p>`;
 }
 /* menus: each item is [label, info, action, disabled] */
-const opts=g=>RULES.actions(B,battleSpells()).filter(a=>a[4]===g).map(a=>[a[1],a[2]+(a[5]&&a[5][9]===B.i?" · strong here!":"")+(a[5]?` · real skill: ${a[5][8]}`:""),()=>turn(a[0],a[5]),a[3]]);
+/* each item: [label, info, action, disabled, title, role, super effective] */
+const opts=g=>RULES.actions(B,battleSpells()).filter(a=>a[4]===g).map(a=>[a[1],(a[7]?"Super effective against this boss: double effect! · ":"")+a[2]+(a[5]?` · real skill: ${a[5][8]}`:""),()=>turn(a[0],a[5]),a[3],a[1]+` (${a[6]})`+(a[7]?", super effective":""),a[6],a[7]]);
 function mainMenu(){
-  showMenu("main",[["FIGHT","Morningstar, cantrip and Channel Divinity",()=>showMenu("sub",opts("fight"))],["SPELLS","Spells that use slots",()=>showMenu("sub",opts("spell"))],["BAG","Coffee and snapshots",()=>showMenu("sub",opts("bag"))],["RUN","Retreat to choose another foe",run]],`What will ${UP("Joel")} do?`)}
+  showMenu("main",[["FIGHT","Mace, cantrip and Channel Divinity",()=>showMenu("sub",opts("fight"))],["SPELLS","Spells that use slots",()=>showMenu("sub",opts("spell"))],["BAG","Coffee and snapshots",()=>showMenu("sub",opts("bag"))],["RUN","Retreat to choose another foe",run]],`What will ${UP("Joel")} do?`)}
 function showMenu(kind,items,prompt){
   menu={kind,items};cur=Math.max(0,items.findIndex(x=>!x[3]));
   scr.classList.toggle("cmd",kind==="main");scr.classList.toggle("sub",kind==="sub");
@@ -64,8 +65,8 @@ function showMenu(kind,items,prompt){
 }
 function paintMenu(){
   menuEl.className="menu "+menu.kind;
-  menuEl.innerHTML=menu.items.map((x,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${k===cur?"on":""}" title="${esc(x[4]||x[0])}" ${x[3]?"disabled":""}>${esc(x[0])}</button>`).join("")+(menu.kind==="sub"?`<button type="button" role="menuitem" data-k="back" class="back">Back</button>`:"");
-  if(menu.kind==="sub"){const it=menu.items[cur];$("minfo").innerHTML=it?`<b>${esc(it[4]||it[0])}</b>${esc(it[1])}`:""}
+  menuEl.innerHTML=menu.items.map((x,k)=>`<button type="button" role="menuitem" data-k="${k}" class="${[k===cur?"on":"",x[6]?"super":""].join(" ").trim()}" title="${esc(x[4]||x[0])}" ${x[3]?"disabled":""}>${esc(x[0])}${x[5]?` <span class="role ${x[5]}">(${x[5]})</span>`:""}</button>`).join("")+(menu.kind==="sub"?`<button type="button" role="menuitem" data-k="back" class="back">Back</button>`:"");
+  if(menu.kind==="sub"){const it=menu.items[cur];$("minfo").innerHTML=it?`<b>${esc(it[0])}${it[5]?` (${esc(it[5])})`:""}</b>${esc(it[1])}`:""}
   const on=menuEl.querySelector(".on");if(on&&on.scrollIntoView&&menuEl.scrollHeight>menuEl.clientHeight)on.scrollIntoView({block:"nearest"});
 }
 function choose(k){if(busy||!menu)return;if(k==="back"){if(menu.kind==="sub"){FX.sfx("close");mainMenu()}return}const it=menu.items[k];if(!it||it[3])return;FX.sfx("click");it[2]()}
@@ -94,13 +95,13 @@ async function startBattle(i){
   $("esprite").classList.remove("enter-e");$("psprite").classList.remove("enter-p");
   await say(`${BN()} blocks the road to ${UP(M[i].z)}!`);
   const sk=battleSpells().filter(s=>s[9]===i).map(s=>RULES.short(s[0]));
-  await say(sk.length?`It has no answer to ${sk.join(" or ")}, learned in ${M[i].z}.`:B.b.undead?"It is undead: Turn Undead will work on it.":"Damage spells, wards and healing will win this. The morningstar alone will not.",900);
+  await say(sk.length?`Skills from ${M[i].z} are super effective here: ${sk.join(", ")}.`:B.b.undead?"It is undead: Turn Undead will work on it.":"Damage spells, wards and healing will win this. The mace alone will not.",900);
   busy=false;mainMenu();
 }
 /* play back the events the rules produced */
 function weave(sch){let w={};try{w=JSON.parse(localStorage.getItem("ql-weave")||"{}")||{}}catch{w={}}w[sch]=1;try{localStorage.setItem("ql-weave",JSON.stringify(w))}catch{}
   if(battleSpells().every(s=>w[s[2]]))FX.ach("weaver")}
-const SPK=t=>t.replace(/\bJoel\b/g,"JOEL").replace(/^It\b/,BN()).replace(/^It's\b/,BN()+"'s");
+const SPK=t=>t.replace(/\bJoel\b/g,"JOEL").replace(/^It(?!'s super)\b/,BN());
 async function playEv(evs){
   let posing=false;
   for(const e of evs){
@@ -111,6 +112,7 @@ async function playEv(evs){
     if(e.fx){const ps=[fx(e.fx)];if(e.lunge==="e")ps.push(anim($("esprite"),"lunge-e",350));await Promise.all(ps);if(posing){pose(false);posing=false}}
     if(!announce&&e.say)await say(SPK(e.say),e.soft?500:undefined);
     if(e.crit){FX.sfx("crit");FX.ach("crit")}
+    if(e.se){FX.sfx("crit");const bf=scr.querySelector(".bfield");if(bf&&!reduceM)anim(bf,"shake",400)}
     if(e.hurt==="e"){FX.sfx("hit");BFX.num("esprite",e.n,"#fff");await anim($("esprite"),"blink",500);hpBar("ehp",B.bhp,B.b.hp);await wait(400)}
     if(e.hurt==="p"){FX.sfx("hit");BFX.num("psprite",e.n,"#ff8a7a");await anim($("psprite"),"blink",500);drawInfo();await wait(400)}
     if(e.heal){FX.sfx("heal");drawInfo()}

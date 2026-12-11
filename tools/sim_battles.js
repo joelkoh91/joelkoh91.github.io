@@ -24,6 +24,7 @@ const smart=(S,ok)=>{const j=S.j,low=j.hp<j.max*.4;
   if(!j.ward&&j.hp<j.max*.6&&ok("Death Ward"))return"Death Ward";
   if(S.b.undead&&!S.turned&&ok("turn")&&j.hp<j.max*.6)return"turn";
   if(j.hp<j.max*.6&&ok("plan"))return"plan";
+  if(!S.read&&ok("read")&&j.hp<j.max*.8)return"read";
   if(!S.glyph&&ok("Glyph of Warding"))return"Glyph of Warding";
   if(!S.commanded&&S.recharge&&ok("Command"))return"Command";
   if(ok("Guiding Bolt"))return"Guiding Bolt";
@@ -31,8 +32,8 @@ const smart=(S,ok)=>{const j=S.j,low=j.hp<j.max*.4;
 const naive=(S,ok)=>{const j=S.j;if(j.hp<j.max*.3){for(const x of["coffee","snap"])if(ok(x))return x}return"weapon"};
 /* a visitor who clicks any attack or spell, and drinks coffee when low */
 const casual=(S,ok)=>{const j=S.j;if(j.hp<j.max*.3){for(const x of["coffee","snap","Cure Wounds"])if(ok(x))return x}
-  const A=RULES.actions(S,known).filter(a=>!a[3]&&a[4]!=="bag"&&!["pray","plan","turn"].includes(a[0]));const a=A[Math.floor(Math.random()*A.length)];return a[5]?a[5][0].split(":")[0]:a[0]};
+  const A=RULES.actions(S,known).filter(a=>!a[3]&&a[4]!=="bag"&&!["pray","plan","turn","read"].includes(a[0]));const a=A[Math.floor(Math.random()*A.length)];return a[5]?a[5][0].split(":")[0]:a[0]};
 const N=+process.argv[2]||3000;
 for(const [name,pol] of [["smart",smart],["casual",casual],["weapon only",naive]]){let all=0;const row=[];
   M.forEach((m,i)=>{let w=0,r=0,l=0,f=0;for(let k=0;k<N;k++){const x=play(i,pol);if(x.win){w++;l+=x.left;if(x.flaw)f++}r+=x.rounds}all+=w;row.push(`${m.id.padEnd(16)} win ${(100*w/N).toFixed(0).padStart(3)}%  rounds ${(r/N).toFixed(1)}  hp left ${(w?100*l/w:0).toFixed(0)}%  above half ${(100*f/N).toFixed(1)}%`)});
-  console.log(`\n${name}: overall ${(100*all/N/M.length).toFixed(0)}%  (Joel HP ${HP}, AC 20, spell DC ${8+PB+mod.WIS})`);row.forEach(r=>console.log("  "+r))}
+  console.log(`\n${name}: overall ${(100*all/N/M.length).toFixed(0)}%  (Joel HP ${HP}, AC 19, spell DC ${8+PB+mod.WIS})`);row.forEach(r=>console.log("  "+r))}

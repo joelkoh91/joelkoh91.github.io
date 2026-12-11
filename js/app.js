@@ -21,13 +21,13 @@ const SCORE={},SRC={},PEND={};
 AB.forEach(([k])=>{SRC[k]=[];PEND[k]=0;M.forEach(m=>{if(m.g[k]){if(m.st==="cleared")SRC[k].push([m.c,m.g[k]]);if(m.st==="current")PEND[k]+=m.g[k]}});(BG[k]||[]).forEach(b=>SRC[k].push(b));SCORE[k]=10+SRC[k].reduce((a,b)=>a+b[1],0)});
 const MOD=k=>Math.floor((SCORE[k]-10)/2);
 const mState=src=>{const ids=[].concat(src);if(ids.some(i=>M[i].st==="cleared"))return 1;if(ids.some(i=>M[i].st==="current"))return .5;return 0};
-const skill=name=>{const s=SK.find(x=>x[0]===name);const lvl=s[2]==="bg"?s[3]:mState(s[2]);const p=lvl===2?2*PB:lvl===1?PB:0;return{lvl,ab:s[1],bonus:MOD(s[1])+p}};
+const skill=name=>{const s=SK.find(x=>x[0]===name);let lvl=s[2]==="bg"?s[3]:mState(s[2]);if(lvl===1&&DOMAIN.expertise.includes(name))lvl=2;const p=lvl===2?2*PB:lvl===1?PB:0;return{lvl,ab:s[1],bonus:MOD(s[1])+p}};
 const HP=8+MOD("CON")+(LV-1)*(5+MOD("CON"));
 
 /* ===== header ===== */
 $("crest").innerHTML=pxsvg(SPR.hero,4);
 $("lvbadge").textContent=LV;
-$("clsline").textContent=`Level ${LV} Cleric of the Bastion Domain · Background: Guild Strategist`;
+$("clsline").textContent=`Level ${LV} Cleric of the ${DOMAIN.name} Domain · Background: Guild Strategist`;
 $("hpt").textContent=`HP ${HP} / ${HP}`;
 $("xpf").style.width=`calc(${cleared/M.length*100}% - 6px)`;
 $("xpt").textContent=`Realms ${cleared}/${M.length}`;
@@ -118,7 +118,7 @@ function select(i,focus){
 }
 
 /* ===== character sheet ===== */
-$("meta").innerHTML=[["Class and level",`Cleric ${LV}, Bastion Domain`],["Background","Guild Strategist"],["Player","Joel"],["Race","Human (Singapore)"],["Alignment","Lawful good"],["Realms cleared",`${cleared} of ${M.length}`]].map(([a,b])=>`<div><span class="lbl">${a}</span>${b}</div>`).join("");
+$("meta").innerHTML=[["Class and level",`Cleric ${LV}, ${DOMAIN.name} Domain`],["Background","Guild Strategist"],["Player","Joel"],["Race","Human (Singapore)"],["Alignment","Lawful good"],["Realms cleared",`${cleared} of ${M.length}`]].map(([a,b])=>`<div><span class="lbl">${a}</span>${b}</div>`).join("");
 $("pb").textContent=sgn(PB);
 $("abil").innerHTML=AB.map(([k,n])=>`<button type="button" data-k="${k}" aria-pressed="false"><span class="an">${n}</span><span class="am">${sgn(MOD(k))}</span><span class="as">${SCORE[k]}</span></button>`).join("");
 $("abil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k,a=AB.find(x=>x[0]===k);
@@ -126,18 +126,18 @@ $("abil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
   $("prov").innerHTML=`<b class="px">${a[1]}</b> stands for ${a[2].toLowerCase()}. Base 10${SRC[k].map(s=>`, ${esc(s[0])} ${sgn(s[1])}`).join("")}.${PEND[k]?` ${sgn(PEND[k])} more when the current quest is done.`:""}`});
 $("saves").innerHTML=AB.map(([k,n])=>{const p=SAVES.includes(k);return`<div class="row"><span class="dot ${p?"p":""}"></span><span class="v">${sgn(MOD(k)+(p?PB:0))}</span><span class="sn">${n}</span></div>`}).join("");
 const pp=10+skill("Troubleshooting").bonus;
-$("trio").innerHTML=`<div><span class="lbl">Armour class</span><b>20</b><span style="font-size:17px">plate and shield</span></div><div><span class="lbl">Initiative</span><b>${sgn(MOD("DEX"))}</b></div><div><span class="lbl">Speed</span><b>30 ft</b></div>`;
+$("trio").innerHTML=`<div><span class="lbl">Armour class</span><b>19</b><span style="font-size:17px">half plate and shield</span></div><div><span class="lbl">Initiative</span><b>${sgn(MOD("DEX"))}</b></div><div><span class="lbl">Speed</span><b>30 ft</b></div>`;
 $("hpbox").innerHTML=`<span class="lbl">Hit points</span><div class="row"><b class="px" style="font-size:24px">${HP}</b><span>maximum · Hit dice ${LV}d8</span></div><div class="row"><span>Death saves: 3 successes (backups tested)</span></div><div class="row"><span>Passive perception ${pp}: notices the blinking amber port</span></div>`;
 {const learned=SP.filter(x=>x[1]<9&&(x[9]===-1||x[9]>=0&&M[x[9]].st==="cleared")),can=learned.filter(x=>x[1]===0).length,dc=8+PB+MOD("WIS"),slots=SLOTS;
 $("cast").innerHTML=`<span class="lbl">Spellcasting (Wisdom)</span><div class="trio" style="margin:6px 0 8px"><div><span class="lbl">Save DC</span><b>${dc}</b></div><div><span class="lbl">Attack</span><b>${sgn(PB+MOD("WIS"))}</b></div><div><span class="lbl">Prepared</span><b>${MOD("WIS")+LV}</b></div></div>
-<div class="row">Spell slots:</div>${slots.map((n,i)=>`<div class="row"><span style="width:3em">${ORD[i+1]}</span>${"<span class=\"dot p\"></span>".repeat(n)}</div>`).join("")}<div class="row">Cantrips known: ${can} · Channel Divinity: 2 per rest</div><div class="row">Divine Strike: +1d8 radiant · Divine Intervention: 10% chance, once a week</div>`;}
+<div class="row">Spell slots:</div>${slots.map((n,i)=>`<div class="row"><span style="width:3em">${ORD[i+1]}</span>${"<span class=\"dot p\"></span>".repeat(n)}</div>`).join("")}<div class="row">Cantrips known: ${can} · Channel Divinity: 2 per rest</div><div class="row">Potent Spellcasting: +${MOD("WIS")} cantrip damage · Divine Intervention: 10% chance, once a week</div>`;}
 $("skills").innerHTML=SK.map(s=>{const r=skill(s[0]);const cls=r.lvl===2?"e":r.lvl===1?"p":r.lvl===.5?"l":"";return`<div class="row"><span class="dot ${cls}"></span><span class="v">${sgn(r.bonus)}</span><span class="sn">${esc(s[0])}</span><span class="ab3">${s[1]}</span></div>`}).join("");
 
 /* ===== spellbook ===== */
 const spState=i=>i===-1?"cleared":i===-2?"current":M[i].st;
-const SCH=["All","Abjuration","Conjuration","Divination","Enchantment","Evocation","Necromancy","Transmutation","Channel Divinity","Domain feature"],ICON={Abjuration:"abj",Conjuration:"con",Divination:"div",Enchantment:"enc",Evocation:"evo",Necromancy:"nec",Transmutation:"tra","Channel Divinity":"cd","Domain feature":"dom"};let school="All";
-const spLabel=s=>s[2]==="Channel Divinity"?"Channel Divinity, 2 uses per rest":s[2]==="Domain feature"?"Bastion Domain feature":s[1]===0?`${s[2]} cantrip`:`${["","1st","2nd","3rd","4th","5th","6th"][s[1]]}-level ${s[2].toLowerCase()}`;
-const battleUse=s=>{const b=RULES.BATTLE[RULES.short(s[0])];const t=b?b.tip:s[0].startsWith("Turn Undead")?"Undead foes save or cannot act until hurt (uses Channel Divinity)":s[0]==="Contingency Plan"?"The next blow against you does nothing (uses Channel Divinity)":"";
+const SCH=["All","Abjuration","Conjuration","Divination","Enchantment","Evocation","Necromancy","Transmutation","Channel Divinity","Domain feature","Background feature"],ICON={Abjuration:"abj",Conjuration:"con",Divination:"div",Enchantment:"enc",Evocation:"evo",Necromancy:"nec",Transmutation:"tra","Channel Divinity":"cd","Domain feature":"dom","Background feature":"banner"};let school="All";
+const spLabel=s=>s[2]==="Channel Divinity"?"Channel Divinity, 2 uses per rest":s[2]==="Domain feature"?`${DOMAIN.name} Domain feature`:s[2]==="Background feature"?"Guild Strategist background feature":s[1]===0?`${s[2]} cantrip`:`${["","1st","2nd","3rd","4th","5th","6th"][s[1]]}-level ${s[2].toLowerCase()}`;
+const battleUse=s=>{const b=RULES.BATTLE[RULES.short(s[0])];const t=b?b.tip:s[0].startsWith("Turn Undead")?"Undead foes save or cannot act until hurt (uses Channel Divinity)":s[0].startsWith("Read Thoughts")?"WIS save or its next attacks have disadvantage, and you see its special coming (uses Channel Divinity)":s[0]==="Contingency Plan"?"Once per battle, the next blow against you does nothing":s[0]==="Potent Spellcasting"?`Toll the Dead deals +${MOD("WIS")} damage`:"";
   return t?`<p class="use"><b>In battle:</b> ${esc(t)}</p>`:s[1]<9?`<p class="use off">Utility magic: used outside battle.</p>`:""};
 function renderSB(){
   $("sbf").innerHTML=SCH.map(s=>`<button type="button" data-s="${s}" aria-pressed="${s===school}">${s}</button>`).join("");
