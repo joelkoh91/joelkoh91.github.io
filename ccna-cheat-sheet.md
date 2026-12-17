@@ -2,7 +2,7 @@
 layout: guide
 title: "CCNA 200-301 v1.1 Cheat Sheet"
 description: "Free, unofficial CCNA 200-301 v1.1 study notes: all six exam domains, subnetting, commands, exam traps and a six-week study plan, checked against the Official Cert Guide."
-updated: 2026-12-08
+updated: 2026-12-17
 permalink: /ccna-cheat-sheet/
 ---
 
@@ -10,7 +10,7 @@ permalink: /ccna-cheat-sheet/
 
 Licence: [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/). Share and adapt it with credit; not for commercial use.
 
-**On this page:** [Exam facts](#exam-facts) · [1 Network Fundamentals](#domain-1) · [Subnetting](#subnetting) · [2 Network Access](#domain-2) · [3 IP Connectivity](#domain-3) · [4 IP Services](#domain-4) · [5 Security](#domain-5) · [6 Automation](#domain-6) · [Commands](#commands) · [Exam traps](#exam-traps) · [Study plan](#study-plan) · [Sources](#sources)
+**On this page:** [Exam facts](#exam-facts) · [1 Network Fundamentals](#domain-1) · [Subnetting](#subnetting) · [2 Network Access](#domain-2) · [3 IP Connectivity](#domain-3) · [4 IP Services](#domain-4) · [5 Security](#domain-5) · [6 Automation](#domain-6) · [Commands](#commands) · [Command mind map](#command-mind-map) · [Exam traps](#exam-traps) · [Study plan](#study-plan) · [Sources](#sources)
 
 ## Exam facts and how to use this sheet {#exam-facts}
 
@@ -1196,6 +1196,53 @@ Sims test whether you can find the fault fast. Know which `show` command answers
 - Extended ping: `ping 10.2.2.2 source loopback0` (tests the return route too).
 - `traceroute` (router) / `tracert` (Windows) shows each hop; `* * *` = no reply from that hop.
 - `telnet <ip> <port>` or `ssh -l user <ip>` to test reachability of a service.
+
+## CLI command mind map {#command-mind-map}
+
+Every command the CCNA tests, filed by the CLI mode you type it in. Learn the overview first, then use the four maps as a checklist: any line you can't explain is one to revise.
+
+<figure class="mindmap">
+<a href="/assets/ccna/mm-overview.svg" title="Open full size"><img src="/assets/ccna/mm-overview.svg" alt="Mind map of Cisco IOS CLI modes: user EXEC, privileged EXEC, global config and its sub-modes, with the command that enters each one and its prompt" loading="lazy"></a>
+<figcaption>CLI modes: how to enter each one and its prompt · <a href="/assets/ccna/mm-overview.svg">open full size</a></figcaption>
+</figure>
+
+The prompt always tells you which mode you're in. In a sim, when a command is rejected, check the prompt before you check the syntax.
+
+### Privileged EXEC
+
+<figure class="mindmap">
+<a href="/assets/ccna/mm-privileged-exec.svg" title="Open full size"><img src="/assets/ccna/mm-privileged-exec.svg" alt="Mind map of privileged EXEC commands grouped into 7 topics" loading="lazy"></a>
+<figcaption>Privileged EXEC (R1#) · 7 topics, 60 commands · <a href="/assets/ccna/mm-privileged-exec.svg">open full size</a></figcaption>
+</figure>
+
+In a sim, these are your eyes: run `show ip interface brief` and `show running-config` first, then the topic's own show command.
+
+### Global config
+
+<figure class="mindmap">
+<a href="/assets/ccna/mm-global-config.svg" title="Open full size"><img src="/assets/ccna/mm-global-config.svg" alt="Mind map of global configuration commands grouped into 8 topics" loading="lazy"></a>
+<figcaption>Global config (R1(config)#) · 8 topics, 69 commands · <a href="/assets/ccna/mm-global-config.svg">open full size</a></figcaption>
+</figure>
+
+If a setting names no interface, line or process, it belongs here. Type a global command inside a sub-mode and IOS quietly runs it and drops you back to global config, so check the prompt before your next interface command.
+
+### Interface config
+
+<figure class="mindmap">
+<a href="/assets/ccna/mm-interface-config.svg" title="Open full size"><img src="/assets/ccna/mm-interface-config.svg" alt="Mind map of interface configuration commands grouped into 8 topics" loading="lazy"></a>
+<figcaption>Interface config (R1(config-if)#) · 8 topics, 58 commands · <a href="/assets/ccna/mm-interface-config.svg">open full size</a></figcaption>
+</figure>
+
+These settings apply only to the interface in the prompt. The most-missed one in labs is `no shutdown` on a router port.
+
+### Other sub-modes
+
+<figure class="mindmap">
+<a href="/assets/ccna/mm-other-submodes.svg" title="Open full size"><img src="/assets/ccna/mm-other-submodes.svg" alt="Mind map of the line, OSPF, VLAN, subinterface, DHCP pool, named ACL and RADIUS sub-modes and their commands" loading="lazy"></a>
+<figcaption>Other sub-modes · 8 groups, 34 commands · <a href="/assets/ccna/mm-other-submodes.svg">open full size</a></figcaption>
+</figure>
+
+Each of these opens from a global config command and has its own prompt. When a command is rejected, read the prompt first: you are often one level too high or too low.
 
 ## Exam traps and memory hooks {#exam-traps}
 
