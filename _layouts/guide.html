@@ -97,6 +97,10 @@ main{max-width:860px;padding:36px 0 64px}
 footer{border-top:1px solid var(--border);color:var(--muted);font-size:14px}
 footer .in{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
 
+.doc figure.mindmap{margin:18px 0 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg);padding:10px;overflow:hidden}
+.doc figure.mindmap img{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.doc figure.mindmap figcaption{margin-top:8px;font-size:13px;color:var(--muted);text-align:center}
+
 @media (max-width:640px){
   body{font-size:15.5px}
   .topbar .in,.shell,footer .in{padding-left:16px;padding-right:16px}
@@ -110,6 +114,8 @@ footer .in{max-width:1240px;margin:0 auto;padding:20px 24px 40px}
   :root{--bg:#fff;--surface:#f3f3f3;--surface2:#efefef;--text:#000;--muted:#444;--border:#bbb;--accent:#000;--accent-soft:#f3f3f3;--answer:#000;--warn-soft:#f3f3f3;--warn:#000}
   body{font-size:10.5pt;line-height:1.45}
   .topbar,.toc,.inline-toc,footer{display:none}
+  .doc figure.mindmap{break-inside:auto;border:none;padding:0}
+  .doc figure.mindmap figcaption a{display:none}
   .shell{display:block;padding:0}
   main{max-width:none;padding:0}
   .doc h2{break-after:avoid;margin-top:24px}
